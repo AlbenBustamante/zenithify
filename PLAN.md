@@ -12,15 +12,6 @@ Personal financial and productivity management SaaS with budget tracking, subscr
 | Tests | Vitest |
 | Multi-tenancy | Row Level Security (RLS) |
 
-## Monetization: Freemium Model
-| Resource | Free | Premium |
-|----------|------|---------|
-| Bookmarks/month | 10 | Unlimited |
-| Tasks/month | 30 | Unlimited |
-| Expenses/month | 15 | Unlimited |
-| Incomes/month | 15 | Unlimited |
-| Categories | System only | System + Custom |
-
 ## Currency Configuration
 - Default: USD
 - Secondary: VES (Venezuelan Bolívares)
@@ -52,7 +43,7 @@ All tables enforce Row Level Security - users can only access their own data.
 ## Order of Implementation
 
 1. **Core + Auth** → Schema SQL + Supabase client + Auth flow
-2. **Expenses + Incomes** → CRUD + Categories + Quota enforcement
+2. **Expenses + Incomes** → CRUD + Categories
 3. **Budgets + Plans** → Budget calculations + Renewal tracking
 4. **Tasks + Bookmarks** → CRUD + Priority/Tags
 5. **Dashboard** → Fixed widgets + Statistics
