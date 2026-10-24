@@ -15,7 +15,6 @@ import { PlanRepositoryPort } from './outbound/plan-repository-port';
 import { TaskRepositoryPort } from './outbound/task-repository-port';
 import { BookmarkRepositoryPort } from './outbound/bookmark-repository-port';
 import { CategoryRepositoryPort } from './outbound/category-repository-port';
-import { QuotaRepositoryPort } from './outbound/quota-repository-port';
 import { ExchangeRateRepositoryPort } from './outbound/exchange-rate-repository-port';
 import { NotificationPort } from './outbound/notification-port';
 
@@ -35,6 +34,5 @@ export const PLAN_REPOSITORY_PORT = new InjectionToken<PlanRepositoryPort>('Plan
 export const TASK_REPOSITORY_PORT = new InjectionToken<TaskRepositoryPort>('TaskRepositoryPort');
 export const BOOKMARK_REPOSITORY_PORT = new InjectionToken<BookmarkRepositoryPort>('BookmarkRepositoryPort');
 export const CATEGORY_REPOSITORY_PORT = new InjectionToken<CategoryRepositoryPort>('CategoryRepositoryPort');
-export const QUOTA_REPOSITORY_PORT = new InjectionToken<QuotaRepositoryPort>('QuotaRepositoryPort');
 export const EXCHANGE_RATE_REPOSITORY_PORT = new InjectionToken<ExchangeRateRepositoryPort>('ExchangeRateRepositoryPort');
 export const NOTIFICATION_PORT = new InjectionToken<NotificationPort>('NotificationPort');

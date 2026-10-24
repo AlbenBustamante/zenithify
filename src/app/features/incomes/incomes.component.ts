@@ -258,7 +258,7 @@ export class IncomesComponent implements OnInit {
       if (this.editingIncome()) {
         await this.updateIncomeUC.execute(this.editingIncome()!.id, dto);
       } else {
-        await this.createIncomeUC.execute(dto, currentUser.id, false);
+        await this.createIncomeUC.execute(dto);
       }
       this.closeModal();
       await this.loadIncomes();
@@ -278,7 +278,7 @@ export class IncomesComponent implements OnInit {
         console.error('No user logged in');
         return;
       }
-      await this.deleteIncomeUC.execute(this.deletingIncome()!.id, currentUser.id);
+      await this.deleteIncomeUC.execute(this.deletingIncome()!.id);
       this.closeDeleteModal();
       await this.loadIncomes();
     } catch (error) {

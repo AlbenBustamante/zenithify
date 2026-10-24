@@ -269,7 +269,7 @@ export class ExpensesComponent implements OnInit {
       if (this.editingExpense()) {
         await this.updateExpenseUC.execute(this.editingExpense()!.id, dto);
       } else {
-        await this.createExpenseUC.execute(dto, currentUser.id, false);
+        await this.createExpenseUC.execute(dto);
       }
 
       this.closeModal();
@@ -291,7 +291,7 @@ export class ExpensesComponent implements OnInit {
         console.error('No user logged in');
         return;
       }
-      await this.deleteExpenseUC.execute(this.deletingExpense()!.id, currentUser.id);
+      await this.deleteExpenseUC.execute(this.deletingExpense()!.id);
       this.closeDeleteModal();
       await this.loadExpenses();
     } catch (error) {

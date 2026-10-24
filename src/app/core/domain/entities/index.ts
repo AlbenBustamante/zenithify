@@ -16,7 +16,6 @@ export interface User {
   avatarUrl?: string;
   defaultCurrency?: Currency;
   timezone?: string;
-  isPremium?: boolean;
   createdAt?: Date;
   updatedAt?: Date;
 }
@@ -160,15 +159,3 @@ export interface Notification {
   createdAt: Date;
 }
 
-export interface UserQuota {
-  userId: string;
-  expensesCount: number;
-  expensesResetAt: Date;
-  incomesCount: number;
-  incomesResetAt: Date;
-  tasksCount: number;
-  tasksResetAt: Date;
-  bookmarksCount: number;
-  bookmarksResetAt: Date;
-  updatedAt: Date;
-}
