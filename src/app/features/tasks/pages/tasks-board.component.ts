@@ -208,7 +208,7 @@ export class TasksBoardComponent implements OnInit {
       } else {
         const user = await this.authAdapter.getCurrentUser();
         if (!user) return;
-        await this.createTaskUC.execute({ ...payload, parentTaskId: parent.id }, user.id, false);
+        await this.createTaskUC.execute({ ...payload, parentTaskId: parent.id });
       }
       this.closeForm();
       await this.loadBoard(parent.id);
@@ -231,7 +231,7 @@ export class TasksBoardComponent implements OnInit {
     try {
       const user = await this.authAdapter.getCurrentUser();
       if (!user) return;
-      await this.deleteStrategyUC.execute(task.id, user.id, mode);
+      await this.deleteStrategyUC.execute(task.id, mode);
       this.closeDeleteModal();
       if (parent) {
         await this.loadBoard(parent.id);

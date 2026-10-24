@@ -143,7 +143,7 @@ export class TasksListComponent implements OnInit {
       } else {
         const user = await this.authAdapter.getCurrentUser();
         if (!user) return;
-        await this.createTaskUC.execute(payload, user.id, false);
+        await this.createTaskUC.execute(payload);
       }
       this.closeForm();
       await this.loadGenerals();
@@ -165,7 +165,7 @@ export class TasksListComponent implements OnInit {
     try {
       const user = await this.authAdapter.getCurrentUser();
       if (!user) return;
-      await this.deleteStrategyUC.execute(task.id, user.id, mode);
+      await this.deleteStrategyUC.execute(task.id, mode);
       this.closeDeleteModal();
       await this.loadGenerals();
     } catch (error) {

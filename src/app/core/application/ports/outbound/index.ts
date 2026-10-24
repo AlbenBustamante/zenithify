@@ -6,6 +6,5 @@ export * from './plan-repository-port';
 export * from './task-repository-port';
 export * from './bookmark-repository-port';
 export * from './category-repository-port';
-export * from './quota-repository-port';
 export * from './exchange-rate-repository-port';
 export * from './notification-port';

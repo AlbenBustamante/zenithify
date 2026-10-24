@@ -117,7 +117,7 @@ export class BookmarksComponent implements OnInit {
       if (this.editingBookmark()) {
         await this.updateBookmarkUC.execute(this.editingBookmark()!.id, dto);
       } else {
-        await this.createBookmarkUC.execute(dto, currentUser.id, false);
+        await this.createBookmarkUC.execute(dto);
       }
       this.closeModal();
       await this.loadBookmarks();
@@ -137,7 +137,7 @@ export class BookmarksComponent implements OnInit {
         console.error('No user logged in');
         return;
       }
-      await this.deleteBookmarkUC.execute(this.deletingBookmark()!.id, currentUser.id);
+      await this.deleteBookmarkUC.execute(this.deletingBookmark()!.id);
       this.closeDeleteModal();
       await this.loadBookmarks();
     } catch (error) {

@@ -12,7 +12,6 @@ import { SupabasePlanRepository } from './core/infrastructure/supabase/adapters/
 import { SupabaseTaskRepository } from './core/infrastructure/supabase/adapters/supabase-task.repository';
 import { SupabaseBookmarkRepository } from './core/infrastructure/supabase/adapters/supabase-bookmark.repository';
 import { SupabaseCategoryRepository } from './core/infrastructure/supabase/adapters/supabase-category.repository';
-import { SupabaseQuotaRepository } from './core/infrastructure/supabase/adapters/supabase-quota.repository';
 import { SupabaseExchangeRateRepository } from './core/infrastructure/supabase/adapters/supabase-exchange-rate.repository';
 import { SupabaseNotificationAdapter } from './core/infrastructure/supabase/adapters/supabase-notification.adapter';
 
@@ -32,7 +31,6 @@ import {
   TASK_REPOSITORY_PORT,
   BOOKMARK_REPOSITORY_PORT,
   CATEGORY_REPOSITORY_PORT,
-  QUOTA_REPOSITORY_PORT,
   EXCHANGE_RATE_REPOSITORY_PORT,
   NOTIFICATION_PORT,
 } from './core/application/ports/ports.tokens';
@@ -51,7 +49,6 @@ export const appConfig: ApplicationConfig = {
     SupabaseTaskRepository,
     SupabaseBookmarkRepository,
     SupabaseCategoryRepository,
-    SupabaseQuotaRepository,
     SupabaseExchangeRateRepository,
     SupabaseNotificationAdapter,
 
@@ -71,7 +68,6 @@ export const appConfig: ApplicationConfig = {
     { provide: TASK_REPOSITORY_PORT, useExisting: SupabaseTaskRepository },
     { provide: BOOKMARK_REPOSITORY_PORT, useExisting: SupabaseBookmarkRepository },
     { provide: CATEGORY_REPOSITORY_PORT, useExisting: SupabaseCategoryRepository },
-    { provide: QUOTA_REPOSITORY_PORT, useExisting: SupabaseQuotaRepository },
     { provide: EXCHANGE_RATE_REPOSITORY_PORT, useExisting: SupabaseExchangeRateRepository },
     { provide: NOTIFICATION_PORT, useExisting: SupabaseNotificationAdapter },
   ],

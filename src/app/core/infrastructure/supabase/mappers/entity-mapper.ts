@@ -8,7 +8,6 @@ export interface ProfileRow {
   avatar_url: string | null;
   default_currency: string;
   timezone: string;
-  is_premium: boolean;
   created_at: string;
   updated_at: string;
 }
@@ -132,19 +131,6 @@ export interface NotificationRow {
   created_at: string;
 }
 
-export interface UserQuotaRow {
-  user_id: string;
-  expenses_count: number;
-  expenses_reset_at: string;
-  incomes_count: number;
-  incomes_reset_at: string;
-  tasks_count: number;
-  tasks_reset_at: string;
-  bookmarks_count: number;
-  bookmarks_reset_at: string;
-  updated_at: string;
-}
-
 export class EntityMapper {
   static toUser(row: ProfileRow | null, email: string): User {
     return {
@@ -154,7 +140,6 @@ export class EntityMapper {
       avatarUrl: row?.avatar_url ?? undefined,
       defaultCurrency: (row?.default_currency ?? 'USD') as 'USD' | 'VES',
       timezone: row?.timezone ?? 'America/Caracas',
-      isPremium: row?.is_premium ?? false,
       createdAt: row?.created_at ? new Date(row.created_at) : new Date(),
       updatedAt: row?.updated_at ? new Date(row.updated_at) : new Date(),
     };
@@ -294,21 +279,6 @@ export class EntityMapper {
       data: row.data,
       isRead: row.is_read,
       createdAt: new Date(row.created_at),
-    };
-  }
-
-  static toUserQuota(row: UserQuotaRow) {
-    return {
-      userId: row.user_id,
-      expensesCount: row.expenses_count,
-      expensesResetAt: parseDate(row.expenses_reset_at),
-      incomesCount: row.incomes_count,
-      incomesResetAt: parseDate(row.incomes_reset_at),
-      tasksCount: row.tasks_count,
-      tasksResetAt: parseDate(row.tasks_reset_at),
-      bookmarksCount: row.bookmarks_count,
-      bookmarksResetAt: parseDate(row.bookmarks_reset_at),
-      updatedAt: new Date(row.updated_at),
     };
   }
 }
