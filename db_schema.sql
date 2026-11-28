@@ -104,12 +104,13 @@ DECLARE
   v_current_count INTEGER;
   v_reset_date DATE;
 BEGIN
-  SELECT * INTO v_quota FROM user_quotas WHERE user_id = p_user_id;
-  SELECT is_premium INTO v_is_premium FROM profiles WHERE user_id = p_user_id;
-  
+  SELECT COALESCE(is_premium, false) INTO v_is_premium FROM public.profiles WHERE user_id = p_user_id;
+
   IF v_is_premium THEN
     RETURN TRUE;
   END IF;
+
+  SELECT * INTO v_quota FROM public.user_quotas WHERE user_id = p_user_id;
   
   IF v_quota IS NULL THEN
     RETURN TRUE; -- Allow if quota record doesn't exist yet
@@ -130,8 +131,8 @@ BEGIN
       v_reset_date := v_quota.bookmarks_reset_at;
   END CASE;
   
-  -- Reset if new month
-  IF v_reset_date < CURRENT_DATE THEN
+  -- Reset if no reset date or new month
+  IF v_reset_date IS NULL OR v_reset_date < CURRENT_DATE THEN
     RETURN TRUE; -- Allow, quota reset trigger will handle it
   END IF;
   
@@ -154,8 +155,15 @@ CREATE OR REPLACE FUNCTION "public"."decrement_quota"("p_user_id" "uuid", "p_res
     LANGUAGE "plpgsql" SECURITY DEFINER
     AS $$
 DECLARE
+  v_is_premium BOOLEAN;
   v_reset_date DATE;
 BEGIN
+  SELECT COALESCE(is_premium, false) INTO v_is_premium FROM public.profiles WHERE user_id = p_user_id;
+
+  IF v_is_premium THEN
+    RETURN;
+  END IF;
+
   v_reset_date := CURRENT_DATE;
   
   CASE p_resource
@@ -216,8 +224,15 @@ CREATE OR REPLACE FUNCTION "public"."increment_quota"("p_user_id" "uuid", "p_res
     LANGUAGE "plpgsql" SECURITY DEFINER
     AS $$
 DECLARE
+  v_is_premium BOOLEAN;
   v_reset_date DATE;
 BEGIN
+  SELECT COALESCE(is_premium, false) INTO v_is_premium FROM public.profiles WHERE user_id = p_user_id;
+
+  IF v_is_premium THEN
+    RETURN;
+  END IF;
+
   v_reset_date := CURRENT_DATE;
   
   CASE p_resource
@@ -254,6 +269,36 @@ $$;
 
 
 ALTER FUNCTION "public"."increment_quota"("p_user_id" "uuid", "p_resource" "text") OWNER TO "postgres";
+
+
+CREATE OR REPLACE FUNCTION "public"."sync_user_quota_on_premium_change"() RETURNS "trigger"
+    LANGUAGE "plpgsql" SECURITY DEFINER
+    AS $$
+BEGIN
+  IF COALESCE(NEW.is_premium, false) THEN
+    UPDATE public.user_quotas
+    SET expenses_reset_at = NULL,
+        incomes_reset_at = NULL,
+        tasks_reset_at = NULL,
+        bookmarks_reset_at = NULL,
+        updated_at = NOW()
+    WHERE user_id = NEW.user_id;
+  ELSIF TG_OP = 'UPDATE' AND COALESCE(OLD.is_premium, false) THEN
+    UPDATE public.user_quotas
+    SET expenses_reset_at = COALESCE(expenses_reset_at, CURRENT_DATE),
+        incomes_reset_at = COALESCE(incomes_reset_at, CURRENT_DATE),
+        tasks_reset_at = COALESCE(tasks_reset_at, CURRENT_DATE),
+        bookmarks_reset_at = COALESCE(bookmarks_reset_at, CURRENT_DATE),
+        updated_at = NOW()
+    WHERE user_id = NEW.user_id;
+  END IF;
+
+  RETURN NEW;
+END;
+$$;
+
+
+ALTER FUNCTION "public"."sync_user_quota_on_premium_change"() OWNER TO "postgres";
 
 
 CREATE OR REPLACE FUNCTION "public"."update_updated_at_column"() RETURNS "trigger"
@@ -607,6 +652,9 @@ CREATE OR REPLACE TRIGGER "update_plans_updated_at" BEFORE UPDATE ON "public"."p
 
 
 CREATE OR REPLACE TRIGGER "update_profiles_updated_at" BEFORE UPDATE ON "public"."profiles" FOR EACH ROW EXECUTE FUNCTION "public"."update_updated_at_column"();
+
+
+CREATE OR REPLACE TRIGGER "sync_user_quota_on_premium_change" AFTER INSERT OR UPDATE OF "is_premium" ON "public"."profiles" FOR EACH ROW EXECUTE FUNCTION "public"."sync_user_quota_on_premium_change"();
 
 
 
