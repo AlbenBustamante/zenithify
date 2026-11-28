@@ -1,4 +1,4 @@
-import { User } from '../../../domain/entities';
+import { User, UserQuota } from '../../../domain/entities';
 import { parseDate } from '../../../../shared/utils/date.util';
 
 export interface ProfileRow {
@@ -8,7 +8,21 @@ export interface ProfileRow {
   avatar_url: string | null;
   default_currency: string;
   timezone: string;
+  is_premium: boolean;
   created_at: string;
+  updated_at: string;
+}
+
+export interface UserQuotaRow {
+  user_id: string;
+  expenses_count: number;
+  expenses_reset_at: string;
+  incomes_count: number;
+  incomes_reset_at: string;
+  tasks_count: number;
+  tasks_reset_at: string;
+  bookmarks_count: number;
+  bookmarks_reset_at: string;
   updated_at: string;
 }
 
@@ -132,16 +146,32 @@ export interface NotificationRow {
 }
 
 export class EntityMapper {
-  static toUser(row: ProfileRow | null, email: string): User {
+  static toUser(row: ProfileRow | null, email: string, userId = ''): User {
     return {
-      id: '',
+      id: row?.user_id ?? userId,
       email,
       displayName: row?.display_name ?? undefined,
       avatarUrl: row?.avatar_url ?? undefined,
       defaultCurrency: (row?.default_currency ?? 'USD') as 'USD' | 'VES',
       timezone: row?.timezone ?? 'America/Caracas',
-      createdAt: row?.created_at ? new Date(row.created_at) : new Date(),
-      updatedAt: row?.updated_at ? new Date(row.updated_at) : new Date(),
+      isPremium: row?.is_premium ?? false,
+      createdAt: row?.created_at ? new Date(row.created_at) : undefined,
+      updatedAt: row?.updated_at ? new Date(row.updated_at) : undefined,
+    };
+  }
+
+  static toUserQuota(row: UserQuotaRow): UserQuota {
+    return {
+      userId: row.user_id,
+      expensesCount: row.expenses_count ?? 0,
+      expensesResetAt: parseDate(row.expenses_reset_at),
+      incomesCount: row.incomes_count ?? 0,
+      incomesResetAt: parseDate(row.incomes_reset_at),
+      tasksCount: row.tasks_count ?? 0,
+      tasksResetAt: parseDate(row.tasks_reset_at),
+      bookmarksCount: row.bookmarks_count ?? 0,
+      bookmarksResetAt: parseDate(row.bookmarks_reset_at),
+      updatedAt: new Date(row.updated_at),
     };
   }
 

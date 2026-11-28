@@ -8,3 +8,5 @@ export { SupabaseBookmarkRepository } from './supabase-bookmark.repository';
 export { SupabaseCategoryRepository } from './supabase-category.repository';
 export { SupabaseExchangeRateRepository } from './supabase-exchange-rate.repository';
 export { SupabaseNotificationAdapter } from './supabase-notification.adapter';
+export { SupabaseUserRepository } from './supabase-user.repository';
+export { SupabaseQuotaRepository } from './supabase-quota.repository';

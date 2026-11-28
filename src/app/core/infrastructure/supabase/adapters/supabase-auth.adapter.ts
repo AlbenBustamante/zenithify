@@ -1,8 +1,8 @@
 import { Injectable, inject } from '@angular/core';
+import type { User as SupabaseAuthUser } from '@supabase/supabase-js';
 import { AuthPort } from '../../../application/ports/inbound/auth-port';
 import { User } from '../../../domain/entities';
 import { SupabaseClientService } from '../supabase-client.service';
-import { EntityMapper, ProfileRow } from '../mappers/entity-mapper';
 
 @Injectable({ providedIn: 'root' })
 export class SupabaseAuthAdapter implements AuthPort {
@@ -17,10 +17,7 @@ export class SupabaseAuthAdapter implements AuthPort {
     if (error) throw error;
     if (!data.user) throw new Error('User not found after sign in');
 
-    return {
-      id: data.user.id,
-      email: data.user.email ?? email,
-    };
+    return this.mapAuthUser(data.user, email);
   }
 
   async signUpWithEmail(
@@ -40,10 +37,10 @@ export class SupabaseAuthAdapter implements AuthPort {
 
     if (!data.user || !data.session) return null;
 
+    const mapped = this.mapAuthUser(data.user, email);
     return {
-      id: data.user.id,
-      email: data.user.email ?? email,
-      displayName,
+      ...mapped,
+      displayName: mapped.displayName ?? displayName,
     };
   }
 
@@ -65,12 +62,10 @@ export class SupabaseAuthAdapter implements AuthPort {
 
   async getCurrentUser(): Promise<User | null> {
     const session = await this.supabase.auth.getSession();
-    if (!session.data.session?.user) return null;
+    const authUser = session.data.session?.user;
+    if (!authUser) return null;
 
-    return {
-      id: session.data.session.user.id,
-      email: session.data.session.user.email ?? '',
-    };
+    return this.mapAuthUser(authUser);
   }
 
   onAuthStateChange(callback: (user: User | null) => void): () => void {
@@ -80,10 +75,7 @@ export class SupabaseAuthAdapter implements AuthPort {
         return;
       }
 
-      callback({
-        id: session.user.id,
-        email: session?.user?.email ?? '',
-      });
+      callback(this.mapAuthUser(session.user));
     }).data.subscription.unsubscribe;
   }
 
@@ -97,14 +89,23 @@ export class SupabaseAuthAdapter implements AuthPort {
     if (error) throw error;
   }
 
-  private async getProfile(userId: string): Promise<ProfileRow | null> {
-    const { data, error } = await this.supabase
-      .from('profiles')
-      .select('*')
-      .eq('user_id', userId)
-      .maybeSingle();
+  private mapAuthUser(authUser: SupabaseAuthUser, fallbackEmail = ''): User {
+    const metadata = authUser.user_metadata as Record<string, unknown> | undefined;
+    const appMetadata = authUser.app_metadata as Record<string, unknown> | undefined;
 
-    if (error) throw error;
-    return data;
+    const rawDisplayName = metadata?.['full_name'] ?? metadata?.['name'];
+    const rawAvatarUrl = metadata?.['avatar_url'] ?? metadata?.['picture'];
+    const rawProvider = appMetadata?.['provider'];
+
+    return {
+      id: authUser.id,
+      email: authUser.email ?? fallbackEmail,
+      displayName: typeof rawDisplayName === 'string' && rawDisplayName.trim() ? rawDisplayName : undefined,
+      avatarUrl: typeof rawAvatarUrl === 'string' && rawAvatarUrl.trim() ? rawAvatarUrl : undefined,
+      emailConfirmedAt: authUser.email_confirmed_at ? new Date(authUser.email_confirmed_at) : undefined,
+      lastSignInAt: authUser.last_sign_in_at ? new Date(authUser.last_sign_in_at) : undefined,
+      authProvider: typeof rawProvider === 'string' ? rawProvider : 'email',
+      createdAt: authUser.created_at ? new Date(authUser.created_at) : undefined,
+    };
   }
 }

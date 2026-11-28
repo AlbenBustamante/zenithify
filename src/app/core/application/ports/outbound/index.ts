@@ -8,3 +8,4 @@ export * from './bookmark-repository-port';
 export * from './category-repository-port';
 export * from './exchange-rate-repository-port';
 export * from './notification-port';
+export * from './quota-repository-port';

@@ -14,6 +14,8 @@ import { SupabaseBookmarkRepository } from './core/infrastructure/supabase/adapt
 import { SupabaseCategoryRepository } from './core/infrastructure/supabase/adapters/supabase-category.repository';
 import { SupabaseExchangeRateRepository } from './core/infrastructure/supabase/adapters/supabase-exchange-rate.repository';
 import { SupabaseNotificationAdapter } from './core/infrastructure/supabase/adapters/supabase-notification.adapter';
+import { SupabaseUserRepository } from './core/infrastructure/supabase/adapters/supabase-user.repository';
+import { SupabaseQuotaRepository } from './core/infrastructure/supabase/adapters/supabase-quota.repository';
 
 import {
   AUTH_PORT,
@@ -33,6 +35,8 @@ import {
   CATEGORY_REPOSITORY_PORT,
   EXCHANGE_RATE_REPOSITORY_PORT,
   NOTIFICATION_PORT,
+  USER_REPOSITORY_PORT,
+  QUOTA_REPOSITORY_PORT,
 } from './core/application/ports/ports.tokens';
 
 export const appConfig: ApplicationConfig = {
@@ -51,6 +55,8 @@ export const appConfig: ApplicationConfig = {
     SupabaseCategoryRepository,
     SupabaseExchangeRateRepository,
     SupabaseNotificationAdapter,
+    SupabaseUserRepository,
+    SupabaseQuotaRepository,
 
     { provide: AUTH_PORT, useExisting: SupabaseAuthAdapter },
     { provide: EXPENSE_PORT, useExisting: SupabaseExpenseRepository },
@@ -70,5 +76,7 @@ export const appConfig: ApplicationConfig = {
     { provide: CATEGORY_REPOSITORY_PORT, useExisting: SupabaseCategoryRepository },
     { provide: EXCHANGE_RATE_REPOSITORY_PORT, useExisting: SupabaseExchangeRateRepository },
     { provide: NOTIFICATION_PORT, useExisting: SupabaseNotificationAdapter },
+    { provide: USER_REPOSITORY_PORT, useExisting: SupabaseUserRepository },
+    { provide: QUOTA_REPOSITORY_PORT, useExisting: SupabaseQuotaRepository },
   ],
 };

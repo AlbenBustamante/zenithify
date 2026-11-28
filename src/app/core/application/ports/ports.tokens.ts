@@ -17,6 +17,8 @@ import { BookmarkRepositoryPort } from './outbound/bookmark-repository-port';
 import { CategoryRepositoryPort } from './outbound/category-repository-port';
 import { ExchangeRateRepositoryPort } from './outbound/exchange-rate-repository-port';
 import { NotificationPort } from './outbound/notification-port';
+import { UserRepositoryPort } from './outbound/user-repository-port';
+import { QuotaRepositoryPort } from './outbound/quota-repository-port';
 
 export const AUTH_PORT = new InjectionToken<AuthPort>('AuthPort');
 export const EXPENSE_PORT = new InjectionToken<ExpensePort>('ExpensePort');
@@ -36,3 +38,5 @@ export const BOOKMARK_REPOSITORY_PORT = new InjectionToken<BookmarkRepositoryPor
 export const CATEGORY_REPOSITORY_PORT = new InjectionToken<CategoryRepositoryPort>('CategoryRepositoryPort');
 export const EXCHANGE_RATE_REPOSITORY_PORT = new InjectionToken<ExchangeRateRepositoryPort>('ExchangeRateRepositoryPort');
 export const NOTIFICATION_PORT = new InjectionToken<NotificationPort>('NotificationPort');
+export const USER_REPOSITORY_PORT = new InjectionToken<UserRepositoryPort>('UserRepositoryPort');
+export const QUOTA_REPOSITORY_PORT = new InjectionToken<QuotaRepositoryPort>('QuotaRepositoryPort');
