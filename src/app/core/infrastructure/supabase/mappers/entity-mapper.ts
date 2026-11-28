@@ -16,13 +16,13 @@ export interface ProfileRow {
 export interface UserQuotaRow {
   user_id: string;
   expenses_count: number;
-  expenses_reset_at: string;
+  expenses_reset_at: string | null;
   incomes_count: number;
-  incomes_reset_at: string;
+  incomes_reset_at: string | null;
   tasks_count: number;
-  tasks_reset_at: string;
+  tasks_reset_at: string | null;
   bookmarks_count: number;
-  bookmarks_reset_at: string;
+  bookmarks_reset_at: string | null;
   updated_at: string;
 }
 
@@ -164,13 +164,13 @@ export class EntityMapper {
     return {
       userId: row.user_id,
       expensesCount: row.expenses_count ?? 0,
-      expensesResetAt: parseDate(row.expenses_reset_at),
+      expensesResetAt: row.expenses_reset_at ? parseDate(row.expenses_reset_at) : null,
       incomesCount: row.incomes_count ?? 0,
-      incomesResetAt: parseDate(row.incomes_reset_at),
+      incomesResetAt: row.incomes_reset_at ? parseDate(row.incomes_reset_at) : null,
       tasksCount: row.tasks_count ?? 0,
-      tasksResetAt: parseDate(row.tasks_reset_at),
+      tasksResetAt: row.tasks_reset_at ? parseDate(row.tasks_reset_at) : null,
       bookmarksCount: row.bookmarks_count ?? 0,
-      bookmarksResetAt: parseDate(row.bookmarks_reset_at),
+      bookmarksResetAt: row.bookmarks_reset_at ? parseDate(row.bookmarks_reset_at) : null,
       updatedAt: new Date(row.updated_at),
     };
   }

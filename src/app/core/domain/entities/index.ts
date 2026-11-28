@@ -166,13 +166,13 @@ export interface Notification {
 export interface UserQuota {
   userId: string;
   expensesCount: number;
-  expensesResetAt: Date;
+  expensesResetAt: Date | null;
   incomesCount: number;
-  incomesResetAt: Date;
+  incomesResetAt: Date | null;
   tasksCount: number;
-  tasksResetAt: Date;
+  tasksResetAt: Date | null;
   bookmarksCount: number;
-  bookmarksResetAt: Date;
+  bookmarksResetAt: Date | null;
   updatedAt: Date;
 }
 

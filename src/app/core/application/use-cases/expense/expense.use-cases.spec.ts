@@ -87,14 +87,28 @@ describe('Expense Use Cases with Quota Enforcement', () => {
     expect(quotaRepoMock.incrementQuota).toHaveBeenCalledWith('u1', 'expense');
   });
 
-  it('allows Premium user to create expense without checking quota limits', async () => {
+  it('allows Premium user to create expense without checking or mutating quota', async () => {
     userRepoMock.findById.mockResolvedValue({ id: 'u1', email: 'a@b.com', isPremium: true });
 
     await createUC.execute(sampleDto);
 
     expect(quotaRepoMock.countResourceInCurrentMonth).not.toHaveBeenCalled();
     expect(expensePortMock.create).toHaveBeenCalledWith(sampleDto);
-    expect(quotaRepoMock.incrementQuota).toHaveBeenCalledWith('u1', 'expense');
+    expect(quotaRepoMock.incrementQuota).not.toHaveBeenCalled();
+  });
+
+  it('does not decrement quota when Premium user deletes an expense', async () => {
+    userRepoMock.findById.mockResolvedValue({ id: 'u1', email: 'a@b.com', isPremium: true });
+    expensePortMock.findById.mockResolvedValueOnce({
+      id: 'exp-pro',
+      userId: 'u1',
+      createdAt: new Date(),
+    });
+
+    await deleteUC.execute('exp-pro');
+
+    expect(expensePortMock.delete).toHaveBeenCalledWith('exp-pro');
+    expect(quotaRepoMock.decrementQuota).not.toHaveBeenCalled();
   });
 
   it('decrements quota only when deleted expense belongs to the current month', async () => {

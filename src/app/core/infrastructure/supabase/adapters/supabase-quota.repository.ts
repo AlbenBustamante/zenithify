@@ -53,7 +53,9 @@ export class SupabaseQuotaRepository implements QuotaRepositoryPort {
     if (existing) {
       const resetAt = this.getResetAt(existing, resource);
       const isDifferentMonth =
-        resetAt.getFullYear() !== now.getFullYear() || resetAt.getMonth() !== now.getMonth();
+        !resetAt ||
+        resetAt.getFullYear() !== now.getFullYear() ||
+        resetAt.getMonth() !== now.getMonth();
 
       if (isDifferentMonth) {
         await this.resetQuota(userId, resource);
@@ -172,7 +174,7 @@ export class SupabaseQuotaRepository implements QuotaRepositoryPort {
     return count ?? 0;
   }
 
-  private getResetAt(quota: UserQuota, resource: QuotaResource): Date {
+  private getResetAt(quota: UserQuota, resource: QuotaResource): Date | null {
     switch (resource) {
       case 'expense':
         return quota.expensesResetAt;

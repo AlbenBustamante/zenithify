@@ -13,7 +13,7 @@ export interface QuotaStatus {
   currentCount: number;
   limit: number;
   isPremium: boolean;
-  nextResetAt: Date;
+  nextResetAt: Date | null;
   remaining: number;
   percentage: number;
   isExceeded: boolean;
@@ -37,6 +37,13 @@ export const FREEMIUM_LIMITS: QuotaLimits = {
   incomes: 15,
   tasks: 30,
   bookmarks: 10,
+};
+
+export const UNLIMITED_LIMITS: QuotaLimits = {
+  expenses: Infinity,
+  incomes: Infinity,
+  tasks: Infinity,
+  bookmarks: Infinity,
 };
 
 export const QUOTA_RESOURCE_META: Record<
@@ -106,7 +113,7 @@ export const PLAN_CATALOG: Record<PlanTier, PlanDetails> = {
     priceLabel: 'Premium',
     billingNote: 'Acceso completo sin restricciones de cuota',
     isUnlimited: true,
-    limits: FREEMIUM_LIMITS,
+    limits: UNLIMITED_LIMITS,
     features: [
       'Gastos mensuales ilimitados',
       'Ingresos mensuales ilimitados',
@@ -124,7 +131,7 @@ export class QuotaStatusVO implements QuotaStatus {
     public readonly currentCount: number,
     public readonly limit: number,
     public readonly isPremium: boolean,
-    public readonly nextResetAt: Date,
+    public readonly nextResetAt: Date | null,
   ) {}
 
   get remaining(): number {
@@ -133,7 +140,7 @@ export class QuotaStatusVO implements QuotaStatus {
   }
 
   get percentage(): number {
-    if (this.isPremium || this.limit <= 0) return 0;
+    if (this.isPremium || this.limit <= 0 || !Number.isFinite(this.limit)) return 0;
     return Math.min(100, Math.round((this.currentCount / this.limit) * 100));
   }
 

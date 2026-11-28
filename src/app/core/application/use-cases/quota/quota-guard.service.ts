@@ -40,6 +40,11 @@ export class QuotaGuardService {
   }
 
   async recordCreation(userId: string, resource: QuotaResource): Promise<void> {
+    const profile = await this.userRepo.findById(userId);
+    if (profile?.isPremium) {
+      return;
+    }
+
     await this.quotaRepo.incrementQuota(userId, resource);
   }
 
@@ -47,6 +52,12 @@ export class QuotaGuardService {
     if (createdAt && !this.quotaService.isSameCalendarMonth(createdAt, new Date())) {
       return;
     }
+
+    const profile = await this.userRepo.findById(userId);
+    if (profile?.isPremium) {
+      return;
+    }
+
     await this.quotaRepo.decrementQuota(userId, resource);
   }
 }

@@ -30,10 +30,13 @@ interface QuotaDisplayRow {
 export class PlanLimitsCardComponent {
   readonly quotas = input.required<QuotaStatusVO[]>();
   readonly totals = input.required<AccountResourceTotals>();
-  readonly nextQuotaResetAt = input.required<Date>();
+  readonly nextQuotaResetAt = input<Date | null>(null);
   readonly isPremium = input(false);
 
-  readonly nextResetLabel = computed(() => formatDate(this.nextQuotaResetAt()));
+  readonly nextResetLabel = computed(() => {
+    const resetAt = this.nextQuotaResetAt();
+    return resetAt ? formatDate(resetAt) : '';
+  });
 
   readonly hasExceededQuota = computed(() => this.quotas().some((q) => q.isExceeded));
   readonly hasWarningQuota = computed(

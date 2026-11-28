@@ -13,7 +13,7 @@ export interface AccountOverview {
   plan: PlanDetails;
   quotas: QuotaStatusVO[];
   totals: AccountResourceTotals;
-  nextQuotaResetAt: Date;
+  nextQuotaResetAt: Date | null;
   quotaRecordUpdatedAt?: Date;
 }
 
@@ -58,7 +58,7 @@ export class GetAccountOverviewUseCase {
     const plan = PLAN_CATALOG[isPremium ? 'premium' : 'free'];
     const now = new Date();
     const quotas = this.quotaService.getAllStatuses(quotaRecord, isPremium, monthlyCounts, now);
-    const nextQuotaResetAt = this.quotaService.getNextMonthlyReset(now);
+    const nextQuotaResetAt = isPremium ? null : this.quotaService.getNextMonthlyReset(now);
 
     return {
       user: mergedUser,

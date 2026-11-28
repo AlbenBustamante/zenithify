@@ -67,11 +67,19 @@ describe('QuotaEnforcementService', () => {
     expect(service.canCreate(buildQuota(), 'task', false, 0, referenceNow)).toBe(false);
   });
 
-  it('never blocks or warns Premium users regardless of count', () => {
-    const status = service.checkQuota(buildQuota({ tasksCount: 120 }), 'task', true, 150, referenceNow);
+  it('never blocks or warns Premium users regardless of count and has no limit or reset date', () => {
+    const status = service.checkQuota(
+      buildQuota({ tasksCount: 120, tasksResetAt: null }),
+      'task',
+      true,
+      150,
+      referenceNow,
+    );
 
     expect(status.currentCount).toBe(150);
     expect(status.isPremium).toBe(true);
+    expect(status.limit).toBe(Infinity);
+    expect(status.nextResetAt).toBeNull();
     expect(status.remaining).toBe(Infinity);
     expect(status.percentage).toBe(0);
     expect(status.isExceeded).toBe(false);

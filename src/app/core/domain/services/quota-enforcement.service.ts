@@ -29,19 +29,23 @@ export class QuotaEnforcementService {
     realMonthlyCount = 0,
     now: Date = new Date(),
   ): QuotaStatusVO {
+    if (isPremium) {
+      return new QuotaStatusVO(resource, Math.max(0, realMonthlyCount), Infinity, true, null);
+    }
+
     const limit = FREEMIUM_LIMITS[QUOTA_RESOURCE_META[resource].key];
     const nextResetAt = this.getNextMonthlyReset(now);
 
     let storedCount = 0;
     if (quota) {
       const resetDate = this.getResetDate(quota, resource);
-      if (this.isSameCalendarMonth(resetDate, now)) {
+      if (resetDate && this.isSameCalendarMonth(resetDate, now)) {
         storedCount = this.getCurrentCount(quota, resource);
       }
     }
 
     const effectiveCount = Math.max(storedCount, Math.max(0, realMonthlyCount));
-    return new QuotaStatusVO(resource, effectiveCount, limit, isPremium, nextResetAt);
+    return new QuotaStatusVO(resource, effectiveCount, limit, false, nextResetAt);
   }
 
   getAllStatuses(
@@ -65,16 +69,16 @@ export class QuotaEnforcementService {
     return !this.checkQuota(quota, resource, isPremium, realMonthlyCount, now).isExceeded;
   }
 
-  private getResetDate(quota: UserQuota, resource: QuotaResource): Date {
+  private getResetDate(quota: UserQuota, resource: QuotaResource): Date | null {
     switch (resource) {
       case 'expense':
-        return new Date(quota.expensesResetAt);
+        return quota.expensesResetAt ? new Date(quota.expensesResetAt) : null;
       case 'income':
-        return new Date(quota.incomesResetAt);
+        return quota.incomesResetAt ? new Date(quota.incomesResetAt) : null;
       case 'task':
-        return new Date(quota.tasksResetAt);
+        return quota.tasksResetAt ? new Date(quota.tasksResetAt) : null;
       case 'bookmark':
-        return new Date(quota.bookmarksResetAt);
+        return quota.bookmarksResetAt ? new Date(quota.bookmarksResetAt) : null;
     }
   }
 

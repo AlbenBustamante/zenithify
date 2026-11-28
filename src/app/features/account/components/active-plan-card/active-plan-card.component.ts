@@ -9,13 +9,16 @@ import { formatDate } from '../../../../shared/utils/date.util';
 })
 export class ActivePlanCardComponent {
   readonly plan = input.required<PlanDetails>();
-  readonly nextQuotaResetAt = input.required<Date>();
+  readonly nextQuotaResetAt = input<Date | null>(null);
   readonly exceededCount = input(0);
 
   readonly openComparison = output<void>();
 
   readonly isPremium = computed(() => this.plan().isUnlimited);
-  readonly nextResetLabel = computed(() => formatDate(this.nextQuotaResetAt()));
+  readonly nextResetLabel = computed(() => {
+    const resetAt = this.nextQuotaResetAt();
+    return resetAt ? formatDate(resetAt) : '';
+  });
 
   readonly cardContainerClasses = computed(() =>
     this.isPremium()

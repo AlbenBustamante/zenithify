@@ -132,7 +132,10 @@ describe('GetAccountOverviewUseCase', () => {
 
     expect(result.plan.tier).toBe('premium');
     expect(result.plan.isUnlimited).toBe(true);
-    expect(result.quotas.every((q) => !q.isExceeded && q.isPremium)).toBe(true);
+    expect(result.nextQuotaResetAt).toBeNull();
+    expect(
+      result.quotas.every((q) => !q.isExceeded && q.isPremium && q.limit === Infinity && q.nextResetAt === null),
+    ).toBe(true);
   });
 
   it('throws when no user is authenticated', async () => {

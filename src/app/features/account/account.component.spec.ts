@@ -10,7 +10,7 @@ import { ToastService } from '../../shared/services/toast.service';
 import { AccountComponent } from './account.component';
 
 const buildOverview = (isPremium: boolean): AccountOverview => {
-  const nextReset = new Date(2026, 11, 1);
+  const nextReset = isPremium ? null : new Date(2026, 11, 1);
   return {
     user: {
       id: '12345678-1234-1234-1234-1234567890ab',
@@ -26,10 +26,10 @@ const buildOverview = (isPremium: boolean): AccountOverview => {
     },
     plan: PLAN_CATALOG[isPremium ? 'premium' : 'free'],
     quotas: [
-      new QuotaStatusVO('expense', isPremium ? 25 : 15, 15, isPremium, nextReset),
-      new QuotaStatusVO('income', 4, 15, isPremium, nextReset),
-      new QuotaStatusVO('task', 12, 30, isPremium, nextReset),
-      new QuotaStatusVO('bookmark', 8, 10, isPremium, nextReset),
+      new QuotaStatusVO('expense', isPremium ? 25 : 15, isPremium ? Infinity : 15, isPremium, nextReset),
+      new QuotaStatusVO('income', 4, isPremium ? Infinity : 15, isPremium, nextReset),
+      new QuotaStatusVO('task', 12, isPremium ? Infinity : 30, isPremium, nextReset),
+      new QuotaStatusVO('bookmark', 8, isPremium ? Infinity : 10, isPremium, nextReset),
     ],
     totals: {
       expenses: 32,
