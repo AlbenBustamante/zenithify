@@ -103,21 +103,21 @@ describe('TasksListComponent', () => {
   });
 
   it('calls delete strategy with cascade mode', async () => {
-    listTopLevelSpy.mockResolvedValueOnce([]);
+    listTopLevelSpy.mockResolvedValue([]);
     await init();
 
     component.deletingTask.set(buildTask('g1', 'pending'));
     await component.onDeleteConfirm('cascade');
-    expect(deleteStrategySpy).toHaveBeenCalledWith('g1', 'u1', 'cascade');
+    expect(deleteStrategySpy).toHaveBeenCalledWith('g1', 'cascade');
   });
 
   it('calls delete strategy with orphan mode', async () => {
-    listTopLevelSpy.mockResolvedValueOnce([]);
+    listTopLevelSpy.mockResolvedValue([]);
     await init();
 
     component.deletingTask.set(buildTask('g1', 'pending'));
     await component.onDeleteConfirm('orphan');
-    expect(deleteStrategySpy).toHaveBeenCalledWith('g1', 'u1', 'orphan');
+    expect(deleteStrategySpy).toHaveBeenCalledWith('g1', 'orphan');
   });
 
   it('does not call delete strategy on cancel', async () => {

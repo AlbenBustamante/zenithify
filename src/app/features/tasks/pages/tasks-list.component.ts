@@ -19,6 +19,8 @@ import {
 import { TaskStatusDerivedService } from '../services/task-status.derived';
 import { TaskFormModalComponent, TaskFormSubmitPayload } from '../components/task-form-modal.component';
 import { TaskDeleteModalComponent } from '../components/task-delete-modal.component';
+import { QuotaExceededError } from '../../../core/domain/errors/quota-exceeded.error';
+import { ToastService } from '../../../shared/services/toast.service';
 
 interface GeneralWithCounts {
   task: Task;
@@ -50,6 +52,7 @@ export class TasksListComponent implements OnInit {
   private listChildrenUC = inject(ListTaskChildrenUseCase);
   private deleteStrategyUC = inject(DeleteTaskWithChildrenStrategyUseCase);
   private derived = inject(TaskStatusDerivedService);
+  private toast = inject(ToastService);
 
   generals = signal<GeneralWithCounts[]>([]);
   isDataLoading = signal(true);
@@ -148,7 +151,12 @@ export class TasksListComponent implements OnInit {
       this.closeForm();
       await this.loadGenerals();
     } catch (error) {
-      console.error('Error saving task:', error);
+      if (error instanceof QuotaExceededError) {
+        this.toast.show(error.message, 'warning', 6000);
+      } else {
+        console.error('Error saving task:', error);
+        this.toast.show('No se pudo guardar la tarea. Intenta nuevamente.', 'error');
+      }
     } finally {
       this.isMutating.set(false);
     }

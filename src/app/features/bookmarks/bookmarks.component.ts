@@ -10,6 +10,8 @@ import { Bookmark } from '../../core/domain/entities';
 import { SupabaseBookmarkRepository } from '../../core/infrastructure/supabase/adapters/supabase-bookmark.repository';
 import { SupabaseAuthAdapter } from '../../core/infrastructure/supabase/adapters/supabase-auth.adapter';
 import { CreateBookmarkUseCase, UpdateBookmarkUseCase, DeleteBookmarkUseCase, ListBookmarksUseCase } from '../../core/application/use-cases/bookmark/bookmark.use-cases';
+import { QuotaExceededError } from '../../core/domain/errors/quota-exceeded.error';
+import { ToastService } from '../../shared/services/toast.service';
 
 @Component({
   selector: 'app-bookmarks',
@@ -25,6 +27,7 @@ export class BookmarksComponent implements OnInit {
   private deleteBookmarkUC = inject(DeleteBookmarkUseCase);
   private listBookmarksUC = inject(ListBookmarksUseCase);
   private authAdapter = inject(SupabaseAuthAdapter);
+  private toast = inject(ToastService);
 
   form = this.fb.group({
     title: ['', [Validators.required]],
@@ -122,7 +125,12 @@ export class BookmarksComponent implements OnInit {
       this.closeModal();
       await this.loadBookmarks();
     } catch (error) {
-      console.error('Error saving bookmark:', error);
+      if (error instanceof QuotaExceededError) {
+        this.toast.show(error.message, 'warning', 6000);
+      } else {
+        console.error('Error saving bookmark:', error);
+        this.toast.show('No se pudo guardar el marcador. Intenta nuevamente.', 'error');
+      }
     } finally {
       this.isLoading.set(false);
     }

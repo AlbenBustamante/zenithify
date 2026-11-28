@@ -2,13 +2,18 @@ import { inject, Injectable } from '@angular/core';
 import { TASK_PORT } from '../../ports/ports.tokens';
 import { CreateTaskDto, UpdateTaskDto, TaskFilters } from '../../ports/inbound/task-port';
 import { Task, TaskDeleteMode, TaskStatus } from '../../../domain/entities';
+import { QuotaGuardService } from '../quota/quota-guard.service';
 
 @Injectable({ providedIn: 'root' })
 export class CreateTaskUseCase {
   private taskPort = inject(TASK_PORT);
+  private quotaGuard = inject(QuotaGuardService);
 
   async execute(dto: CreateTaskDto): Promise<Task> {
-    return this.taskPort.create(dto);
+    const userId = await this.quotaGuard.assertCanCreate('task');
+    const task = await this.taskPort.create(dto);
+    await this.quotaGuard.recordCreation(userId, 'task');
+    return task;
   }
 }
 
@@ -24,12 +29,14 @@ export class UpdateTaskUseCase {
 @Injectable({ providedIn: 'root' })
 export class DeleteTaskUseCase {
   private taskPort = inject(TASK_PORT);
+  private quotaGuard = inject(QuotaGuardService);
 
   async execute(id: string): Promise<void> {
     const task = await this.taskPort.findById(id);
     if (!task) throw new Error('Task not found');
 
     await this.taskPort.delete(id);
+    await this.quotaGuard.recordDeletion(task.userId, 'task', task.createdAt);
   }
 }
 
@@ -99,6 +106,7 @@ export class GetOverdueTasksUseCase {
 @Injectable({ providedIn: 'root' })
 export class DeleteTaskWithChildrenStrategyUseCase {
   private taskPort = inject(TASK_PORT);
+  private quotaGuard = inject(QuotaGuardService);
 
   async execute(taskId: string, mode: TaskDeleteMode): Promise<void> {
     if (mode === 'cancel') return;
@@ -115,6 +123,13 @@ export class DeleteTaskWithChildrenStrategyUseCase {
     }
 
     await this.taskPort.delete(taskId);
+    await this.quotaGuard.recordDeletion(task.userId, 'task', task.createdAt);
+
+    if (mode === 'cascade') {
+      for (const child of children) {
+        await this.quotaGuard.recordDeletion(child.userId, 'task', child.createdAt);
+      }
+    }
   }
 }
 

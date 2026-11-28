@@ -2,13 +2,18 @@ import { inject, Injectable } from '@angular/core';
 import { INCOME_PORT } from '../../ports/ports.tokens';
 import { CreateIncomeDto, UpdateIncomeDto, IncomeFilters } from '../../ports/inbound/income-port';
 import { Income } from '../../../domain/entities';
+import { QuotaGuardService } from '../quota/quota-guard.service';
 
 @Injectable({ providedIn: 'root' })
 export class CreateIncomeUseCase {
   private incomePort = inject(INCOME_PORT);
+  private quotaGuard = inject(QuotaGuardService);
 
   async execute(dto: CreateIncomeDto): Promise<Income> {
-    return this.incomePort.create(dto);
+    const userId = await this.quotaGuard.assertCanCreate('income');
+    const income = await this.incomePort.create(dto);
+    await this.quotaGuard.recordCreation(userId, 'income');
+    return income;
   }
 }
 
@@ -24,12 +29,14 @@ export class UpdateIncomeUseCase {
 @Injectable({ providedIn: 'root' })
 export class DeleteIncomeUseCase {
   private incomePort = inject(INCOME_PORT);
+  private quotaGuard = inject(QuotaGuardService);
 
   async execute(id: string): Promise<void> {
     const income = await this.incomePort.findById(id);
     if (!income) throw new Error('Income not found');
 
     await this.incomePort.delete(id);
+    await this.quotaGuard.recordDeletion(income.userId, 'income', income.createdAt);
   }
 }
 

@@ -15,6 +15,8 @@ import { SupabaseCategoryRepository } from '../../core/infrastructure/supabase/a
 import { SupabaseAuthAdapter } from '../../core/infrastructure/supabase/adapters/supabase-auth.adapter';
 import { CreateExpenseUseCase, UpdateExpenseUseCase, DeleteExpenseUseCase, ListExpensesUseCase } from '../../core/application/use-cases/expense/expense.use-cases';
 import { CurrencyConversionService } from '../../core/domain/services/currency-conversion.service';
+import { QuotaExceededError } from '../../core/domain/errors/quota-exceeded.error';
+import { ToastService } from '../../shared/services/toast.service';
 import { environment } from '../../../environments/environment';
 
 function atLeastOneAmountValidator(control: AbstractControl): ValidationErrors | null {
@@ -42,6 +44,7 @@ export class ExpensesComponent implements OnInit {
   private listExpensesUC = inject(ListExpensesUseCase);
   private currencyService = inject(CurrencyConversionService);
   private authAdapter = inject(SupabaseAuthAdapter);
+  private toast = inject(ToastService);
 
   paymentMethods: { value: PaymentMethod; label: string }[] = [
     { value: 'cash', label: 'Efectivo' },
@@ -275,7 +278,12 @@ export class ExpensesComponent implements OnInit {
       this.closeModal();
       await this.loadExpenses();
     } catch (error) {
-      console.error('Error saving expense:', error);
+      if (error instanceof QuotaExceededError) {
+        this.toast.show(error.message, 'warning', 6000);
+      } else {
+        console.error('Error saving expense:', error);
+        this.toast.show('No se pudo guardar el gasto. Intenta nuevamente.', 'error');
+      }
     } finally {
       this.isLoading.set(false);
     }

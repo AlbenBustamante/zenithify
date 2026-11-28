@@ -15,6 +15,8 @@ import { SupabaseCategoryRepository } from '../../core/infrastructure/supabase/a
 import { SupabaseAuthAdapter } from '../../core/infrastructure/supabase/adapters/supabase-auth.adapter';
 import { CreateIncomeUseCase, UpdateIncomeUseCase, DeleteIncomeUseCase } from '../../core/application/use-cases/income/income.use-cases';
 import { CurrencyConversionService } from '../../core/domain/services/currency-conversion.service';
+import { QuotaExceededError } from '../../core/domain/errors/quota-exceeded.error';
+import { ToastService } from '../../shared/services/toast.service';
 import { environment } from '../../../environments/environment';
 
 function atLeastOneAmountValidator(control: AbstractControl): ValidationErrors | null {
@@ -41,6 +43,7 @@ export class IncomesComponent implements OnInit {
   private deleteIncomeUC = inject(DeleteIncomeUseCase);
   private currencyService = inject(CurrencyConversionService);
   private authAdapter = inject(SupabaseAuthAdapter);
+  private toast = inject(ToastService);
 
   incomeMethods: { value: IncomeMethod; label: string }[] = [
     { value: 'salario', label: 'Salario' },
@@ -263,7 +266,12 @@ export class IncomesComponent implements OnInit {
       this.closeModal();
       await this.loadIncomes();
     } catch (error) {
-      console.error('Error saving income:', error);
+      if (error instanceof QuotaExceededError) {
+        this.toast.show(error.message, 'warning', 6000);
+      } else {
+        console.error('Error saving income:', error);
+        this.toast.show('No se pudo guardar el ingreso. Intenta nuevamente.', 'error');
+      }
     } finally {
       this.isLoading.set(false);
     }

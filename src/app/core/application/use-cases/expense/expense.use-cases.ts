@@ -2,13 +2,18 @@ import { inject, Injectable } from '@angular/core';
 import { EXPENSE_PORT } from '../../ports/ports.tokens';
 import { CreateExpenseDto, UpdateExpenseDto, ExpenseFilters } from '../../ports/inbound/expense-port';
 import { Expense } from '../../../domain/entities';
+import { QuotaGuardService } from '../quota/quota-guard.service';
 
 @Injectable({ providedIn: 'root' })
 export class CreateExpenseUseCase {
   private expensePort = inject(EXPENSE_PORT);
+  private quotaGuard = inject(QuotaGuardService);
 
   async execute(dto: CreateExpenseDto): Promise<Expense> {
-    return this.expensePort.create(dto);
+    const userId = await this.quotaGuard.assertCanCreate('expense');
+    const expense = await this.expensePort.create(dto);
+    await this.quotaGuard.recordCreation(userId, 'expense');
+    return expense;
   }
 }
 
@@ -24,12 +29,14 @@ export class UpdateExpenseUseCase {
 @Injectable({ providedIn: 'root' })
 export class DeleteExpenseUseCase {
   private expensePort = inject(EXPENSE_PORT);
+  private quotaGuard = inject(QuotaGuardService);
 
   async execute(id: string): Promise<void> {
     const expense = await this.expensePort.findById(id);
     if (!expense) throw new Error('Expense not found');
 
     await this.expensePort.delete(id);
+    await this.quotaGuard.recordDeletion(expense.userId, 'expense', expense.createdAt);
   }
 }
 
