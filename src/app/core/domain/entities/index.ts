@@ -16,6 +16,10 @@ export interface User {
   avatarUrl?: string;
   defaultCurrency?: Currency;
   timezone?: string;
+  isPremium?: boolean;
+  emailConfirmedAt?: Date;
+  lastSignInAt?: Date;
+  authProvider?: string;
   createdAt?: Date;
   updatedAt?: Date;
 }
@@ -157,5 +161,28 @@ export interface Notification {
   data: Record<string, unknown>;
   isRead: boolean;
   createdAt: Date;
+}
+
+export interface UserQuota {
+  userId: string;
+  expensesCount: number;
+  expensesResetAt: Date;
+  incomesCount: number;
+  incomesResetAt: Date;
+  tasksCount: number;
+  tasksResetAt: Date;
+  bookmarksCount: number;
+  bookmarksResetAt: Date;
+  updatedAt: Date;
+}
+
+export interface AccountResourceTotals {
+  expenses: number;
+  incomes: number;
+  tasks: number;
+  bookmarks: number;
+  budgets: number;
+  plans: number;
+  customCategories: number;
 }
 
