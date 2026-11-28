@@ -1,0 +1,142 @@
+<app-card>
+  <section aria-labelledby="plan-limits-heading" class="flex flex-col gap-5">
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pb-4 border-b border-slate-100">
+      <div>
+        <h2 id="plan-limits-heading" class="text-lg font-bold text-slate-900">
+          Uso y Límites del Plan
+        </h2>
+        <p class="text-sm text-slate-500">
+          @if (isPremium()) {
+            Consumo registrado este mes con capacidad ilimitada.
+          } @else {
+            Consumo mensual actual frente a los límites de tu Plan Gratuito. Se reinicia el {{ nextResetLabel() }}.
+          }
+        </p>
+      </div>
+    </div>
+
+    @if (hasExceededQuota()) {
+      <div
+        role="alert"
+        class="rounded-xl bg-red-50 border border-red-200 px-4 py-3 flex items-start gap-3 text-sm text-red-800"
+      >
+        <svg class="w-5 h-5 text-red-600 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M10.29 3.86l-7.1 12.28A1 1 0 004.06 18h15.88a1 1 0 00.87-1.86l-7.1-12.28a1 1 0 00-1.74 0z" />
+        </svg>
+        <p>
+          Has alcanzado el tope mensual en uno o más recursos. La creación de nuevos elementos en esos módulos permanecerá bloqueada hasta el {{ nextResetLabel() }} o al cambiar al Plan Premium.
+        </p>
+      </div>
+    } @else if (hasWarningQuota()) {
+      <div
+        role="status"
+        class="rounded-xl bg-amber-50 border border-amber-200 px-4 py-3 flex items-start gap-3 text-sm text-amber-900"
+      >
+        <svg class="w-5 h-5 text-amber-600 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+        <p>
+          Te estás acercando al límite mensual (≥ 80%) en al menos uno de tus recursos.
+        </p>
+      </div>
+    }
+
+    <div class="flex flex-col gap-4">
+      @for (row of rows(); track row.status.resource) {
+        <div class="rounded-xl border border-slate-100 bg-slate-50/70 p-4 flex flex-col gap-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-9 h-9 rounded-xl bg-white border border-slate-200/80 flex items-center justify-center text-primary-600 shrink-0">
+                @switch (row.status.resource) {
+                  @case ('expense') {
+                    <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                  }
+                  @case ('income') {
+                    <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
+                    </svg>
+                  }
+                  @case ('task') {
+                    <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
+                    </svg>
+                  }
+                  @case ('bookmark') {
+                    <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
+                    </svg>
+                  }
+                }
+              </div>
+
+              <div class="min-w-0">
+                <div class="flex flex-wrap items-center gap-2">
+                  <h3 class="text-sm sm:text-base font-semibold text-slate-900">{{ row.label }}</h3>
+                  <app-badge [variant]="row.badgeVariant" size="sm">{{ row.badgeLabel }}</app-badge>
+                </div>
+                <p class="text-xs text-slate-500 mt-0.5">{{ row.description }}</p>
+              </div>
+            </div>
+
+            <div class="text-right">
+              @if (row.status.isPremium) {
+                <p class="text-sm font-bold text-slate-900">
+                  {{ row.status.currentCount }} <span class="font-normal text-slate-500">este mes</span>
+                </p>
+                <p class="text-xs text-slate-500">Sin límite · {{ row.historicalTotal }} en total</p>
+              } @else {
+                <p class="text-sm font-bold text-slate-900">
+                  {{ row.status.currentCount }}
+                  <span class="text-slate-400 font-normal">/ {{ row.status.limit }}</span>
+                </p>
+                <p class="text-xs text-slate-500">
+                  {{ row.status.remaining }} disponibles · {{ row.historicalTotal }} en total
+                </p>
+              }
+            </div>
+          </div>
+
+          @if (!row.status.isPremium) {
+            <div class="flex flex-col gap-1.5">
+              <div
+                class="w-full h-2.5 bg-slate-200/80 rounded-full overflow-hidden"
+                role="progressbar"
+                [attr.aria-valuenow]="row.status.currentCount"
+                aria-valuemin="0"
+                [attr.aria-valuemax]="row.status.limit"
+                [attr.aria-label]="'Uso mensual de ' + row.label + ': ' + row.status.currentCount + ' de ' + row.status.limit"
+              >
+                <div
+                  class="h-full rounded-full transition-all duration-500 ease-out"
+                  [class]="row.barClasses"
+                  [style.width.%]="row.status.percentage"
+                ></div>
+              </div>
+              <div class="flex items-center justify-between text-xs text-slate-500">
+                <span>{{ row.status.percentage }}% utilizado este mes</span>
+                <a
+                  [routerLink]="row.route"
+                  class="font-medium text-primary-700 hover:text-primary-800 hover:underline"
+                >
+                  Ir a {{ row.label }}
+                </a>
+              </div>
+            </div>
+          } @else {
+            <div class="flex items-center justify-between text-xs text-slate-500 pt-1">
+              <span>Capacidad ilimitada activa</span>
+              <a
+                [routerLink]="row.route"
+                class="font-medium text-primary-700 hover:text-primary-800 hover:underline"
+              >
+                Ir a {{ row.label }}
+              </a>
+            </div>
+          }
+        </div>
+      }
+    </div>
+  </section>
+</app-card>

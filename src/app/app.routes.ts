@@ -44,6 +44,10 @@ export const routes: Routes = [
     loadChildren: () => import('./features/categories/categories.routes').then((m) => m.CATEGORIES_ROUTES),
   },
   {
+    path: 'account',
+    loadChildren: () => import('./features/account/account.routes').then((m) => m.ACCOUNT_ROUTES),
+  },
+  {
     path: 'settings',
     loadChildren: () => import('./features/settings/settings.routes').then((m) => m.SETTINGS_ROUTES),
   },

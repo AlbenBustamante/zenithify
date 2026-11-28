@@ -83,8 +83,45 @@
 
         <div class="p-3 border-t border-gray-200 flex flex-col gap-y-1">
           <a
+            routerLink="/account"
+            [attr.aria-current]="isRouteActive('/account') ? 'page' : null"
+            (click)="closeMobileMenu()"
+            class="mb-1.5 flex items-center gap-3 p-2.5 rounded-xl border transition-colors"
+            [class]="
+              isRouteActive('/account')
+                ? 'bg-primary-50 border-primary-200 text-primary-900'
+                : 'bg-slate-50/80 border-slate-200/70 text-slate-700 hover:bg-slate-100'
+            "
+          >
+            <div
+              class="w-9 h-9 rounded-lg shrink-0 flex items-center justify-center text-xs font-bold"
+              [class]="isPremiumUser() ? 'bg-slate-900 text-amber-300' : 'bg-primary-600 text-white'"
+              aria-hidden="true"
+            >
+              {{ userInitials() }}
+            </div>
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center justify-between gap-1.5">
+                <p class="text-sm font-semibold truncate text-slate-900">{{ userDisplayName() }}</p>
+                <span
+                  class="shrink-0 inline-flex items-center px-1.5 py-0.5 rounded-full text-[10px] font-semibold"
+                  [class]="
+                    isPremiumUser()
+                      ? 'bg-amber-100 text-amber-800'
+                      : 'bg-primary-100 text-primary-700'
+                  "
+                >
+                  {{ isPremiumUser() ? 'Premium' : 'Gratis' }}
+                </span>
+              </div>
+              <p class="text-xs text-slate-500 truncate">Mi cuenta y plan</p>
+            </div>
+          </a>
+
+          <a
             routerLink="/settings"
             [class]="getNavLinkClasses('/settings')"
+            [attr.aria-current]="isRouteActive('/settings') ? 'page' : null"
             (click)="closeMobileMenu()"
           >
             <svg

@@ -1,7 +1,11 @@
-import { Component, signal, inject, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { Component, signal, computed, inject, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { Router, RouterLink, RouterOutlet } from '@angular/router';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
-import { SupabaseAuthAdapter } from './core/infrastructure/supabase/adapters';
+import {
+  SupabaseAuthAdapter,
+  SupabaseUserRepository,
+} from './core/infrastructure/supabase/adapters';
+import { User } from './core/domain/entities';
 import { ToastService } from './shared/services/toast.service';
 import { ToastComponent } from './shared/ui/components';
 
@@ -19,24 +23,66 @@ interface NavItem {
 })
 export class App implements OnInit {
   private auth = inject(SupabaseAuthAdapter);
+  private userRepo = inject(SupabaseUserRepository);
   private router = inject(Router);
   private sanitizer = inject(DomSanitizer);
   protected toast = inject(ToastService);
 
   isAuthenticated = signal(false);
+  currentUser = signal<User | null>(null);
   mobileMenuOpen = signal(false);
   navItems = signal<NavItem[]>([]);
+
+  readonly userDisplayName = computed(() => {
+    const user = this.currentUser();
+    if (!user) return 'Mi Cuenta';
+    return user.displayName?.trim() || user.email.split('@')[0] || 'Mi Cuenta';
+  });
+
+  readonly userInitials = computed(() => {
+    const name = this.userDisplayName();
+    const parts = name.split(/\s+/).filter(Boolean);
+    if (parts.length >= 2) {
+      return (parts[0][0] + parts[1][0]).toUpperCase();
+    }
+    return name.slice(0, 2).toUpperCase();
+  });
+
+  readonly isPremiumUser = computed(() => Boolean(this.currentUser()?.isPremium));
 
   ngOnInit(): void {
     this.loadNavItems();
 
     this.auth.onAuthStateChange((user) => {
       this.isAuthenticated.set(!!user);
+      if (user) {
+        this.currentUser.set(user);
+        void this.loadFullUserProfile(user.id);
+      } else {
+        this.currentUser.set(null);
+      }
     });
 
     this.auth.getCurrentUser().then((user) => {
       this.isAuthenticated.set(!!user);
+      if (user) {
+        this.currentUser.set(user);
+        void this.loadFullUserProfile(user.id);
+      } else {
+        this.currentUser.set(null);
+      }
     });
+  }
+
+  private async loadFullUserProfile(userId: string): Promise<void> {
+    try {
+      const profile = await this.userRepo.findById(userId);
+      if (profile) {
+        this.currentUser.set(profile);
+      }
+    } catch {
+      // Keep basic auth user info when profile query fails
+    }
   }
 
   private loadNavItems(): void {
@@ -103,8 +149,12 @@ export class App implements OnInit {
     return this.isAuthenticated() ? 'lg:ml-64 pt-16 lg:pt-0' : '';
   }
 
+  isRouteActive(route: string): boolean {
+    return this.router.url === route || this.router.url.startsWith(route + '/');
+  }
+
   getNavLinkClasses(route: string): string {
-    const isActive = this.router.url === route || this.router.url.startsWith(route + '/');
+    const isActive = this.isRouteActive(route);
     const base = 'flex items-center px-3 py-2.5 text-sm font-medium rounded-lg transition-colors';
     const active = isActive
       ? 'bg-primary-50 text-primary-700'

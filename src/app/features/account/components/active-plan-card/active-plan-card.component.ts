@@ -1,0 +1,25 @@
+import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
+import { PlanDetails } from '../../../../core/domain/value-objects';
+import { formatDate } from '../../../../shared/utils/date.util';
+
+@Component({
+  selector: 'app-active-plan-card',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  templateUrl: './active-plan-card.component.html',
+})
+export class ActivePlanCardComponent {
+  readonly plan = input.required<PlanDetails>();
+  readonly nextQuotaResetAt = input.required<Date>();
+  readonly exceededCount = input(0);
+
+  readonly openComparison = output<void>();
+
+  readonly isPremium = computed(() => this.plan().isUnlimited);
+  readonly nextResetLabel = computed(() => formatDate(this.nextQuotaResetAt()));
+
+  readonly cardContainerClasses = computed(() =>
+    this.isPremium()
+      ? 'relative overflow-hidden rounded-2xl bg-slate-900 text-white border border-slate-800 shadow-lg p-5 sm:p-6 flex flex-col gap-5'
+      : 'relative overflow-hidden rounded-2xl bg-white text-slate-900 border border-primary-100 shadow-sm p-5 sm:p-6 flex flex-col gap-5',
+  );
+}
