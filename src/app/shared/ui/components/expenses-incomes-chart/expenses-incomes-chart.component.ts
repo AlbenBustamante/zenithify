@@ -6,6 +6,7 @@ import {
   effect,
   ChangeDetectionStrategy,
   OnDestroy,
+  AfterViewInit,
 } from '@angular/core';
 import { Chart, registerables } from 'chart.js';
 import { DashboardDateRangeService } from '../../../../features/dashboard/services/dashboard-date-range.service';
@@ -14,6 +15,7 @@ import { SupabaseIncomeRepository } from '../../../../core/infrastructure/supaba
 import { SupabaseAuthAdapter } from '../../../../core/infrastructure/supabase/adapters/supabase-auth.adapter';
 import { Expense, Income } from '../../../../core/domain/entities';
 import { toISOStringDate, parseDate } from '../../../../shared/utils/date.util';
+import { ThemeService } from '../../../services/theme.service';
 
 Chart.register(...registerables);
 
@@ -35,19 +37,20 @@ interface DailyData {
     } @else {
       <div class="h-96 flex items-center justify-center">
         <div class="text-center">
-          <div class="w-16 h-16 mx-auto mb-4 rounded-2xl bg-slate-100 flex items-center justify-center">
-            <svg class="w-8 h-8 text-slate-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+          <div class="w-16 h-16 mx-auto mb-4 rounded-2xl bg-surface-subtle flex items-center justify-center">
+            <svg class="w-8 h-8 text-text-muted" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
               <path stroke-linecap="round" stroke-linejoin="round" d="M7 12l3-3 3 3 4-4M8 21l4-4 4 4M3 4h18M4 4h16v12a1 1 0 01-1 1H5a1 1 0 01-1-1V4z" />
             </svg>
           </div>
-          <p class="text-sm text-slate-400">Sin datos en este rango de fechas</p>
+          <p class="text-sm text-text-muted">Sin datos en este rango de fechas</p>
         </div>
       </div>
     }
   `,
 })
-export class ExpensesIncomesChartComponent implements OnDestroy {
+export class ExpensesIncomesChartComponent implements AfterViewInit, OnDestroy {
   readonly dateRange = inject(DashboardDateRangeService);
+  private readonly themeService = inject(ThemeService);
   private expenseRepo = inject(SupabaseExpenseRepository);
   private incomeRepo = inject(SupabaseIncomeRepository);
   private authAdapter = inject(SupabaseAuthAdapter);
@@ -72,6 +75,15 @@ export class ExpensesIncomesChartComponent implements OnDestroy {
       const end = this.dateRange.endDate();
       if (this.loaded()) {
         this.loadData(start, end);
+      }
+    });
+
+    effect(() => {
+      // Re-render chart colors reactively when the user toggles light/dark theme
+      this.themeService.isDark();
+      const data = this.dailyData();
+      if (this.loaded() && data.length > 0 && this.hasData()) {
+        this.renderChart(data);
       }
     });
   }
@@ -117,19 +129,19 @@ export class ExpensesIncomesChartComponent implements OnDestroy {
 
     for (const e of expenses) {
       const key = this.dateKey(e.expenseDate);
-      const current = map.get(key);
-      if (current) {
+      const currentEntry = map.get(key);
+      if (currentEntry) {
         const amount = e.amountUsd ?? (e.amountVes ?? 0) / (e.exchangeRate || 1);
-        current.expense += amount;
+        currentEntry.expense += amount;
       }
     }
 
     for (const i of incomes) {
       const key = this.dateKey(i.incomeDate);
-      const current = map.get(key);
-      if (current) {
+      const currentEntry = map.get(key);
+      if (currentEntry) {
         const amount = i.amountUsd ?? (i.amountVes ?? 0) / (i.exchangeRate || 1);
-        current.income += amount;
+        currentEntry.income += amount;
       }
     }
 
@@ -151,6 +163,19 @@ export class ExpensesIncomesChartComponent implements OnDestroy {
       this.chart.destroy();
     }
 
+    const isDark = this.themeService.isDark();
+    const gridColor = isDark ? '#23343b' : '#dce5e8';
+    const tickColor = isDark ? '#9fb3ba' : '#647a82';
+    const legendColor = isDark ? '#cbd5e1' : '#445860';
+    const tooltipBg = isDark ? 'rgba(28, 42, 48, 0.96)' : 'rgba(255, 255, 255, 0.96)';
+    const tooltipTitle = isDark ? '#edf4f5' : '#0f1b1f';
+    const tooltipBody = isDark ? '#9fb3ba' : '#445860';
+    const tooltipBorder = isDark ? '#324852' : '#dce5e8';
+    const incomeBorder = isDark ? '#34d399' : '#10b981';
+    const incomeFill = isDark ? 'rgba(52, 211, 153, 0.14)' : 'rgba(16, 185, 129, 0.12)';
+    const expenseBorder = isDark ? '#f87171' : '#ef4444';
+    const expenseFill = isDark ? 'rgba(248, 113, 113, 0.14)' : 'rgba(239, 68, 68, 0.1)';
+
     const labels = data.map((d) => {
       const date = parseDate(d.date);
       return date.toLocaleDateString('es-VE', { month: 'short', day: 'numeric' });
@@ -169,8 +194,8 @@ export class ExpensesIncomesChartComponent implements OnDestroy {
           {
             label: 'Ingresos',
             data: incomeData,
-            borderColor: '#10b981',
-            backgroundColor: 'rgba(16, 185, 129, 0.1)',
+            borderColor: incomeBorder,
+            backgroundColor: incomeFill,
             fill: true,
             tension: 0.3,
             pointRadius: 4,
@@ -179,8 +204,8 @@ export class ExpensesIncomesChartComponent implements OnDestroy {
           {
             label: 'Gastos',
             data: expenseData,
-            borderColor: '#ef4444',
-            backgroundColor: 'rgba(239, 68, 68, 0.1)',
+            borderColor: expenseBorder,
+            backgroundColor: expenseFill,
             fill: true,
             tension: 0.3,
             pointRadius: 4,
@@ -201,14 +226,15 @@ export class ExpensesIncomesChartComponent implements OnDestroy {
             labels: {
               usePointStyle: true,
               padding: 20,
+              color: legendColor,
               font: { family: 'Inter', size: 12 },
             },
           },
           tooltip: {
-            backgroundColor: 'rgba(255, 255, 255, 0.95)',
-            titleColor: '#1e293b',
-            bodyColor: '#475569',
-            borderColor: '#e2e8f0',
+            backgroundColor: tooltipBg,
+            titleColor: tooltipTitle,
+            bodyColor: tooltipBody,
+            borderColor: tooltipBorder,
             borderWidth: 1,
             padding: 12,
             callbacks: {
@@ -222,15 +248,15 @@ export class ExpensesIncomesChartComponent implements OnDestroy {
         scales: {
           x: {
             grid: { display: false },
-            ticks: { font: { family: 'Inter', size: 11 }, color: '#64748b' },
+            ticks: { font: { family: 'Inter', size: 11 }, color: tickColor },
           },
           y: {
             beginAtZero: true,
             max: Math.round(maxValue * 1.1 * 100) / 100,
-            grid: { color: '#f1f5f9' },
+            grid: { color: gridColor },
             ticks: {
               font: { family: 'Inter', size: 11 },
-              color: '#64748b',
+              color: tickColor,
               callback: (value) => `$${value}`,
             },
           },

@@ -1,4 +1,4 @@
-import { Component, input, output, forwardRef, signal, ChangeDetectionStrategy } from '@angular/core';
+import { Component, input, forwardRef, signal, ChangeDetectionStrategy } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR, ReactiveFormsModule } from '@angular/forms';
 
 @Component({
@@ -32,13 +32,16 @@ export class SelectComponent implements ControlValueAccessor {
   onTouched: () => void = () => {};
 
   get selectClasses(): string {
-    const base = 'block w-full rounded-lg border bg-white px-2.5 sm:px-3 py-2 sm:py-2.5 text-xs sm:text-sm text-gray-900 transition-colors duration-200 cursor-pointer';
+    const base =
+      'block w-full rounded-lg border px-2.5 sm:px-3 py-2 sm:py-2.5 text-xs sm:text-sm text-text-primary transition-colors duration-200 cursor-pointer focus:outline-none';
     const state = this.error()
-      ? 'border-red-300 focus:border-red-500 focus:ring-2 focus:ring-red-500'
-      : 'border-gray-300 focus:border-primary-500 focus:ring-2 focus:ring-primary-500';
-    const disabled = this.isDisabled() ? 'bg-gray-50 cursor-not-allowed text-gray-500' : '';
+      ? 'border-red-400 dark:border-red-500/70 focus:border-red-500 focus:ring-2 focus:ring-red-500/30'
+      : 'border-border-strong focus:border-primary-500 focus:ring-2 focus:ring-primary-500/25';
+    const surface = this.isDisabled()
+      ? 'bg-surface-subtle cursor-not-allowed text-text-muted'
+      : 'bg-surface-card';
 
-    return [base, state, disabled].filter(Boolean).join(' ');
+    return [base, surface, state].filter(Boolean).join(' ');
   }
 
   onSelectChange(event: Event): void {

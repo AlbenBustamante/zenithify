@@ -38,15 +38,18 @@ export class InputComponent implements ControlValueAccessor {
   onTouched: () => void = () => {};
 
   get inputClasses(): string {
-    const base = 'block w-full rounded-lg border bg-white px-2.5 sm:px-3 py-2 sm:py-2.5 text-xs sm:text-sm text-gray-900 placeholder:text-gray-400 transition-colors duration-200';
+    const base =
+      'block w-full rounded-lg border px-2.5 sm:px-3 py-2 sm:py-2.5 text-xs sm:text-sm text-text-primary placeholder:text-text-muted transition-colors duration-200 focus:outline-none';
     const state = this.error()
-      ? 'border-red-300 focus:border-red-500 focus:ring-2 focus:ring-red-500'
-      : 'border-gray-300 focus:border-primary-500 focus:ring-2 focus:ring-primary-500';
+      ? 'border-red-400 dark:border-red-500/70 focus:border-red-500 focus:ring-2 focus:ring-red-500/30'
+      : 'border-border-strong focus:border-primary-500 focus:ring-2 focus:ring-primary-500/25';
+    const surface = this.isDisabled()
+      ? 'bg-surface-subtle cursor-not-allowed text-text-muted'
+      : 'bg-surface-card';
     const padding = this.prefix() ? 'pl-7 sm:pl-8' : '';
     const paddingRight = this.suffix() ? 'pr-7 sm:pr-8' : '';
-    const disabled = this.isDisabled() ? 'bg-gray-50 cursor-not-allowed text-gray-500' : '';
 
-    return [base, state, padding, paddingRight, disabled].filter(Boolean).join(' ');
+    return [base, surface, state, padding, paddingRight].filter(Boolean).join(' ');
   }
 
   onInput(event: Event): void {

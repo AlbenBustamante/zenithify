@@ -17,7 +17,8 @@ export class ToastComponent {
   dismiss = output<void>();
 
   containerClasses = computed(() => {
-    const base = 'flex items-start gap-3 w-full max-w-sm p-4 rounded-lg shadow-lg border pointer-events-auto transition-all duration-300 ease-in-out';
+    const base =
+      'flex items-start gap-3 w-full max-w-sm p-4 rounded-xl shadow-lg border pointer-events-auto transition-[transform,opacity] duration-300 ease-out';
     const visibility = this.visible()
       ? 'translate-y-0 opacity-100'
       : '-translate-y-2 opacity-0 pointer-events-none';
@@ -41,13 +42,13 @@ export class ToastComponent {
   iconColor = computed(() => {
     switch (this.type()) {
       case 'success':
-        return 'text-green-500';
+        return 'text-emerald-600 dark:text-emerald-400';
       case 'error':
-        return 'text-red-500';
+        return 'text-red-600 dark:text-red-400';
       case 'warning':
-        return 'text-amber-500';
+        return 'text-accent-600 dark:text-accent-400';
       default:
-        return 'text-primary-500';
+        return 'text-primary-600 dark:text-primary-400';
     }
   });
 
@@ -55,40 +56,40 @@ export class ToastComponent {
     const base = 'text-sm font-medium';
     switch (this.type()) {
       case 'success':
-        return `${base} text-green-800`;
+        return `${base} text-emerald-800 dark:text-emerald-200`;
       case 'error':
-        return `${base} text-red-800`;
+        return `${base} text-red-800 dark:text-red-200`;
       case 'warning':
-        return `${base} text-amber-800`;
+        return `${base} text-accent-800 dark:text-accent-200`;
       default:
-        return `${base} text-primary-800`;
+        return `${base} text-primary-800 dark:text-primary-200`;
     }
   });
 
   closeButtonClasses = computed(() => {
-    const base = 'shrink-0 p-1 rounded-md transition-colors';
+    const base = 'shrink-0 p-1 rounded-md transition-colors cursor-pointer';
     switch (this.type()) {
       case 'success':
-        return `${base} text-green-500 hover:text-green-700 hover:bg-green-100`;
+        return `${base} text-emerald-600 hover:bg-emerald-100 dark:text-emerald-400 dark:hover:bg-emerald-500/20`;
       case 'error':
-        return `${base} text-red-500 hover:text-red-700 hover:bg-red-100`;
+        return `${base} text-red-600 hover:bg-red-100 dark:text-red-400 dark:hover:bg-red-500/20`;
       case 'warning':
-        return `${base} text-amber-500 hover:text-amber-700 hover:bg-amber-100`;
+        return `${base} text-accent-600 hover:bg-accent-100 dark:text-accent-400 dark:hover:bg-accent-500/20`;
       default:
-        return `${base} text-primary-500 hover:text-primary-700 hover:bg-primary-100`;
+        return `${base} text-primary-600 hover:bg-primary-100 dark:text-primary-400 dark:hover:bg-primary-500/20`;
     }
   });
 
   private variantClasses = computed(() => {
     switch (this.type()) {
       case 'success':
-        return 'bg-green-50 border-green-200';
+        return 'bg-emerald-50 border-emerald-200 dark:bg-emerald-950/90 dark:border-emerald-700/60';
       case 'error':
-        return 'bg-red-50 border-red-200';
+        return 'bg-red-50 border-red-200 dark:bg-red-950/90 dark:border-red-700/60';
       case 'warning':
-        return 'bg-amber-50 border-amber-200';
+        return 'bg-accent-50 border-accent-200 dark:bg-accent-950/90 dark:border-accent-700/60';
       default:
-        return 'bg-primary-50 border-primary-200';
+        return 'bg-primary-50 border-primary-200 dark:bg-primary-950/90 dark:border-primary-700/60';
     }
   });
 

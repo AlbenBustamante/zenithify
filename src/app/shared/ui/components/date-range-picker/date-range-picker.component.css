@@ -8,18 +8,19 @@
   align-items: center;
   gap: 0.5rem;
   padding: 0.5rem 0.75rem;
-  background: white;
-  border: 1px solid #e2e8f0;
+  background: var(--surface-card);
+  border: 1px solid var(--border-subtle);
   border-radius: 0.5rem;
   font-size: 0.875rem;
-  color: #475569;
+  color: var(--text-secondary);
   cursor: pointer;
-  transition: all 0.2s;
+  transition: background-color 0.2s, border-color 0.2s, color 0.2s;
 }
 
 .collapsed-trigger:hover {
-  border-color: #cbd5e1;
-  background: #f8fafc;
+  border-color: var(--border-strong);
+  background: var(--surface-subtle);
+  color: var(--text-primary);
 }
 
 .collapsed-trigger svg.rotate-180 {
@@ -37,9 +38,10 @@
   top: calc(100% + 0.5rem);
   left: 0;
   z-index: 100;
-  background: white;
+  background: var(--surface-elevated);
+  border: 1px solid var(--border-subtle);
   border-radius: 0.75rem;
-  box-shadow: 0 10px 40px -10px rgba(0, 0, 0, 0.2), 0 0 0 1px rgba(0, 0, 0, 0.05);
+  box-shadow: 0 12px 36px -10px rgba(7, 36, 43, 0.28);
   padding: 1rem;
   min-width: 280px;
 }
@@ -64,31 +66,31 @@
 
 .selector-btn {
   font-weight: 600;
-  color: #1e293b;
+  color: var(--text-primary);
   padding: 0.25rem 0.5rem;
   border-radius: 0.375rem;
-  transition: all 0.2s;
+  transition: background-color 0.2s;
 }
 
 .selector-btn:hover {
-  background: #f1f5f9;
+  background: var(--surface-subtle);
 }
 
 .nav-btn {
   padding: 0.5rem;
   border-radius: 0.5rem;
-  color: #64748b;
-  transition: all 0.2s;
+  color: var(--text-muted);
+  transition: background-color 0.2s, color 0.2s;
 }
 
 .nav-btn:hover {
-  background: #f1f5f9;
-  color: #334155;
+  background: var(--surface-subtle);
+  color: var(--text-primary);
 }
 
 .month-label {
   font-weight: 600;
-  color: #1e293b;
+  color: var(--text-primary);
   text-transform: capitalize;
 }
 
@@ -102,7 +104,7 @@
   text-align: center;
   font-size: 0.75rem;
   font-weight: 500;
-  color: #94a3b8;
+  color: var(--text-muted);
   padding: 0.25rem;
 }
 
@@ -119,8 +121,8 @@
   justify-content: center;
   border-radius: 0;
   font-size: 0.875rem;
-  color: #334155;
-  transition: all 0.15s;
+  color: var(--text-secondary);
+  transition: background-color 0.15s, color 0.15s;
   position: relative;
   min-width: 36px;
   min-height: 36px;
@@ -138,27 +140,29 @@
 }
 
 .day-cell:hover:not(.disabled) .day-content {
-  background: #f1f5f9;
+  background: var(--surface-subtle);
+  color: var(--text-primary);
 }
 
 .day-cell.other-month {
-  color: #cbd5e1;
+  color: var(--text-muted);
+  opacity: 0.45;
 }
 
 .day-cell.disabled {
-  color: #cbd5e1;
+  color: var(--text-muted);
   cursor: not-allowed;
-  opacity: 0.5;
+  opacity: 0.35;
 }
 
 .day-cell.today .day-content {
-  border: 2px solid #6366f1;
+  border: 2px solid var(--color-primary-500);
 }
 
 .day-cell.start .day-content,
 .day-cell.end .day-content {
-  background: #4f46e5;
-  color: white;
+  background: var(--color-primary-600);
+  color: #ffffff;
 }
 
 .day-cell.start {
@@ -182,11 +186,11 @@
 }
 
 .day-cell.in-range {
-  background: #eef2ff;
+  background: color-mix(in srgb, var(--color-primary-500) 14%, transparent);
 }
 
 .day-cell.hover-range {
-  background: #e0e7ff;
+  background: color-mix(in srgb, var(--color-primary-500) 22%, transparent);
 }
 
 .months-grid {
@@ -199,19 +203,26 @@
   padding: 0.75rem 0.5rem;
   font-size: 0.875rem;
   font-weight: 500;
-  color: #334155;
+  color: var(--text-secondary);
   border-radius: 0.5rem;
-  transition: all 0.15s;
+  transition: background-color 0.15s, color 0.15s;
 }
 
 .month-cell:hover {
-  background: #f1f5f9;
+  background: var(--surface-subtle);
+  color: var(--text-primary);
 }
 
 .month-cell.current {
-  background: #eef2ff;
-  color: #4f46e5;
+  background: color-mix(in srgb, var(--color-primary-500) 16%, transparent);
+  color: var(--color-primary-600);
   font-weight: 600;
+}
+
+:host-context(.dark) .month-cell.current,
+:host-context(.dark) .year-cell.current,
+:host-context(.dark) .today-btn {
+  color: var(--color-primary-300);
 }
 
 .years-grid {
@@ -224,18 +235,19 @@
   padding: 0.75rem 0.5rem;
   font-size: 0.875rem;
   font-weight: 500;
-  color: #334155;
+  color: var(--text-secondary);
   border-radius: 0.5rem;
-  transition: all 0.15s;
+  transition: background-color 0.15s, color 0.15s;
 }
 
 .year-cell:hover {
-  background: #f1f5f9;
+  background: var(--surface-subtle);
+  color: var(--text-primary);
 }
 
 .year-cell.current {
-  background: #eef2ff;
-  color: #4f46e5;
+  background: color-mix(in srgb, var(--color-primary-500) 16%, transparent);
+  color: var(--color-primary-600);
   font-weight: 600;
 }
 
@@ -245,20 +257,20 @@
   justify-content: space-between;
   margin-top: 0.75rem;
   padding-top: 0.75rem;
-  border-top: 1px solid #f1f5f9;
+  border-top: 1px solid var(--border-subtle);
 }
 
 .today-btn {
   font-size: 0.75rem;
-  font-weight: 500;
-  color: #6366f1;
+  font-weight: 600;
+  color: var(--color-primary-600);
   padding: 0.375rem 0.75rem;
   border-radius: 0.375rem;
-  transition: all 0.2s;
+  transition: background-color 0.2s;
 }
 
 .today-btn:hover {
-  background: #eef2ff;
+  background: color-mix(in srgb, var(--color-primary-500) 14%, transparent);
 }
 
 .footer-actions {
@@ -269,29 +281,29 @@
 .cancel-btn {
   font-size: 0.875rem;
   font-weight: 500;
-  color: #64748b;
+  color: var(--text-muted);
   padding: 0.5rem 1rem;
   border-radius: 0.5rem;
-  transition: all 0.2s;
+  transition: background-color 0.2s, color 0.2s;
 }
 
 .cancel-btn:hover {
-  background: #f1f5f9;
-  color: #334155;
+  background: var(--surface-subtle);
+  color: var(--text-primary);
 }
 
 .apply-btn {
   font-size: 0.875rem;
   font-weight: 500;
-  color: white;
-  background: #4f46e5;
+  color: #ffffff;
+  background: var(--color-primary-600);
   padding: 0.5rem 1rem;
   border-radius: 0.5rem;
-  transition: all 0.2s;
+  transition: background-color 0.2s;
 }
 
 .apply-btn:hover {
-  background: #4338ca;
+  background: var(--color-primary-700);
 }
 
 @media (max-width: 480px) {

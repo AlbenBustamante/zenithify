@@ -29,14 +29,16 @@ export class ToggleComponent implements ControlValueAccessor {
   private onTouched: () => void = () => {};
 
   get trackClasses(): string {
-    const base = 'relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2';
-    const state = this.value() ? 'bg-primary-500' : 'bg-slate-300';
+    const base =
+      'relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-out focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2 dark:focus:ring-offset-surface-canvas';
+    const state = this.value() ? 'bg-primary-600 dark:bg-primary-500' : 'bg-border-strong';
     const disabled = this.isDisabled() ? 'opacity-50 cursor-not-allowed' : '';
     return [base, state, disabled].filter(Boolean).join(' ');
   }
 
   get thumbClasses(): string {
-    const base = 'pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out';
+    const base =
+      'pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow ring-0 transition-transform duration-200 ease-out';
     const position = this.value() ? 'translate-x-5' : 'translate-x-0';
     return [base, position].join(' ');
   }

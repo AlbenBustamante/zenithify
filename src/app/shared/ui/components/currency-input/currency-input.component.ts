@@ -1,4 +1,4 @@
-import { Component, input, output, forwardRef, signal, ChangeDetectionStrategy } from '@angular/core';
+import { Component, input, forwardRef, signal, ChangeDetectionStrategy } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR, ReactiveFormsModule } from '@angular/forms';
 import { Currency } from '../../../../core/domain/entities';
 
@@ -36,13 +36,16 @@ export class CurrencyInputComponent implements ControlValueAccessor {
   onTouched: () => void = () => {};
 
   get inputClasses(): string {
-    const base = 'block w-full rounded-r-lg border bg-white pl-20 sm:pl-24 pr-8 sm:pr-10 py-2 sm:py-2.5 text-xs sm:text-sm text-gray-900 placeholder:text-gray-400 transition-colors duration-200';
+    const base =
+      'block w-full rounded-r-lg border pl-20 sm:pl-24 pr-8 sm:pr-10 py-2 sm:py-2.5 text-xs sm:text-sm text-text-primary placeholder:text-text-muted tabular-nums transition-colors duration-200 focus:outline-none';
     const state = this.error()
-      ? 'border-red-300 focus:border-red-500 focus:ring-2 focus:ring-red-500'
-      : 'border-gray-300 focus:border-primary-500 focus:ring-2 focus:ring-primary-500';
-    const disabled = this.isDisabled() ? 'bg-gray-50 cursor-not-allowed text-gray-500' : '';
+      ? 'border-red-400 dark:border-red-500/70 focus:border-red-500 focus:ring-2 focus:ring-red-500/30'
+      : 'border-border-strong focus:border-primary-500 focus:ring-2 focus:ring-primary-500/25';
+    const surface = this.isDisabled()
+      ? 'bg-surface-subtle cursor-not-allowed text-text-muted'
+      : 'bg-surface-card';
 
-    return [base, state, disabled].filter(Boolean).join(' ');
+    return [base, surface, state].filter(Boolean).join(' ');
   }
 
   onInput(event: Event): void {
