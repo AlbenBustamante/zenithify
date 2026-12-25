@@ -7,7 +7,8 @@ import {
 } from './core/infrastructure/supabase/adapters';
 import { User } from './core/domain/entities';
 import { ToastService } from './shared/services/toast.service';
-import { ToastComponent } from './shared/ui/components';
+import { ThemeService } from './shared/services/theme.service';
+import { BrandLogoComponent, ThemeToggleComponent, ToastComponent } from './shared/ui/components';
 
 interface NavItem {
   label: string;
@@ -18,7 +19,7 @@ interface NavItem {
 @Component({
   selector: 'app-root',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterOutlet, RouterLink, ToastComponent],
+  imports: [RouterOutlet, RouterLink, ToastComponent, BrandLogoComponent, ThemeToggleComponent],
   templateUrl: './app.html',
 })
 export class App implements OnInit {
@@ -27,6 +28,7 @@ export class App implements OnInit {
   private router = inject(Router);
   private sanitizer = inject(DomSanitizer);
   protected toast = inject(ToastService);
+  protected theme = inject(ThemeService);
 
   isAuthenticated = signal(false);
   currentUser = signal<User | null>(null);
@@ -139,7 +141,7 @@ export class App implements OnInit {
 
   get sidebarClasses(): string {
     const base =
-      'fixed left-0 top-0 h-full w-64 bg-white border-r border-gray-200 z-40 transform transition-transform duration-200 ease-in-out';
+      'fixed left-0 top-0 h-full w-64 bg-surface-card border-r border-border-subtle z-40 transform transition-transform duration-200 ease-out';
     const mobileOpen = this.mobileMenuOpen() ? 'translate-x-0' : '-translate-x-full';
     const desktopVisible = 'lg:translate-x-0';
     return [base, mobileOpen, desktopVisible].join(' ');
@@ -155,10 +157,10 @@ export class App implements OnInit {
 
   getNavLinkClasses(route: string): string {
     const isActive = this.isRouteActive(route);
-    const base = 'flex items-center px-3 py-2.5 text-sm font-medium rounded-lg transition-colors';
+    const base = 'flex items-center px-3 py-2.5 text-sm rounded-lg transition-colors';
     const active = isActive
-      ? 'bg-primary-50 text-primary-700'
-      : 'text-gray-600 hover:text-gray-900 hover:bg-gray-100';
+      ? 'bg-primary-50 text-primary-700 dark:bg-primary-500/15 dark:text-primary-300 font-semibold'
+      : 'font-medium text-text-secondary hover:text-text-primary hover:bg-surface-subtle';
     return [base, active].join(' ');
   }
 

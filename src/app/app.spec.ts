@@ -64,6 +64,10 @@ describe('App', () => {
     const accountLink = compiled.querySelector('a[href="/account"]');
     expect(accountLink).toBeTruthy();
     expect(accountLink?.textContent).toContain('Ana Pérez');
-    expect(accountLink?.textContent).toContain('Premium');
+    expect(accountLink?.textContent).toContain('Plan Premium');
+    expect(compiled.querySelector('app-brand-logo')).toBeTruthy();
+    expect(compiled.querySelector('button[role="switch"]')).toBeTruthy();
+    expect(compiled.querySelector('a[href="/settings"]')).toBeTruthy();
+    expect(compiled.querySelector('button[aria-label="Cerrar sesión"]')).toBeTruthy();
   });
 });
