@@ -1,4 +1,12 @@
-import { Component, signal, computed, inject, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import {
+  Component,
+  DestroyRef,
+  signal,
+  computed,
+  inject,
+  OnInit,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { Router, RouterLink, RouterOutlet } from '@angular/router';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 import {
@@ -9,6 +17,16 @@ import { User } from './core/domain/entities';
 import { ToastService } from './shared/services/toast.service';
 import { ThemeService } from './shared/services/theme.service';
 import { BrandLogoComponent, ThemeToggleComponent, ToastComponent } from './shared/ui/components';
+
+export const USER_PROFILE_CACHE_KEY = 'zenithify-user-profile-cache';
+
+interface CachedUserProfile {
+  userId: string;
+  isPremium: boolean;
+  displayName?: string;
+}
+
+export type UserPlanStatus = 'loading' | 'premium' | 'free';
 
 interface NavItem {
   label: string;
@@ -27,11 +45,17 @@ export class App implements OnInit {
   private userRepo = inject(SupabaseUserRepository);
   private router = inject(Router);
   private sanitizer = inject(DomSanitizer);
+  private destroyRef = inject(DestroyRef);
   protected toast = inject(ToastService);
   protected theme = inject(ThemeService);
 
+  private hasAuthStateEvent = false;
+  private inFlightProfileUserId: string | null = null;
+  private profileRequestSeq = 0;
+
   isAuthenticated = signal(false);
   currentUser = signal<User | null>(null);
+  isProfileLoading = signal(false);
   mobileMenuOpen = signal(false);
   navItems = signal<NavItem[]>([]);
 
@@ -52,38 +76,188 @@ export class App implements OnInit {
 
   readonly isPremiumUser = computed(() => Boolean(this.currentUser()?.isPremium));
 
+  readonly userPlanStatus = computed<UserPlanStatus>(() => {
+    const user = this.currentUser();
+    if (user?.isPremium === true) return 'premium';
+    if (user?.isPremium === false) return 'free';
+    if (this.isProfileLoading()) return 'loading';
+    return 'free';
+  });
+
+  readonly userAvatarPlanClasses = computed(() => {
+    switch (this.userPlanStatus()) {
+      case 'premium':
+        return 'bg-primary-950 text-accent-300 border border-accent-400/30';
+      case 'loading':
+        return 'bg-surface-subtle text-text-secondary border border-border-subtle animate-pulse';
+      case 'free':
+        return 'bg-primary-600 text-white';
+    }
+  });
+
   ngOnInit(): void {
     this.loadNavItems();
 
-    this.auth.onAuthStateChange((user) => {
-      this.isAuthenticated.set(!!user);
-      if (user) {
-        this.currentUser.set(user);
-        void this.loadFullUserProfile(user.id);
-      } else {
-        this.currentUser.set(null);
-      }
+    const unsubscribe = this.auth.onAuthStateChange((user) => {
+      this.hasAuthStateEvent = true;
+      this.handleAuthUser(user);
     });
+    this.destroyRef.onDestroy(unsubscribe);
 
-    this.auth.getCurrentUser().then((user) => {
-      this.isAuthenticated.set(!!user);
-      if (user) {
-        this.currentUser.set(user);
-        void this.loadFullUserProfile(user.id);
-      } else {
-        this.currentUser.set(null);
+    void this.auth.getCurrentUser().then((user) => {
+      if (!this.hasAuthStateEvent) {
+        this.handleAuthUser(user);
       }
     });
   }
 
+  private handleAuthUser(user: User | null): void {
+    this.isAuthenticated.set(!!user);
+
+    if (!user) {
+      this.profileRequestSeq++;
+      this.inFlightProfileUserId = null;
+      this.isProfileLoading.set(false);
+      this.currentUser.set(null);
+      this.clearCachedProfile();
+      return;
+    }
+
+    const existing = this.currentUser();
+    const mergedUser =
+      existing?.id === user.id
+        ? this.mergeAuthUserWithExisting(user, existing)
+        : this.hydrateAuthUserFromCache(user);
+
+    this.currentUser.set(mergedUser);
+    void this.loadFullUserProfile(user.id);
+  }
+
+  private mergeAuthUserWithExisting(authUser: User, existing: User): User {
+    return {
+      ...existing,
+      ...authUser,
+      email: authUser.email || existing.email,
+      displayName: existing.displayName ?? authUser.displayName,
+      avatarUrl: existing.avatarUrl ?? authUser.avatarUrl,
+      defaultCurrency: existing.defaultCurrency ?? authUser.defaultCurrency,
+      timezone: existing.timezone ?? authUser.timezone,
+      isPremium: authUser.isPremium ?? existing.isPremium,
+      emailConfirmedAt: authUser.emailConfirmedAt ?? existing.emailConfirmedAt,
+      lastSignInAt: authUser.lastSignInAt ?? existing.lastSignInAt,
+      authProvider: authUser.authProvider ?? existing.authProvider,
+      createdAt: existing.createdAt ?? authUser.createdAt,
+      updatedAt: existing.updatedAt ?? authUser.updatedAt,
+    };
+  }
+
+  private hydrateAuthUserFromCache(authUser: User): User {
+    const cached = this.readCachedProfile();
+    if (!cached || cached.userId !== authUser.id) {
+      return authUser;
+    }
+
+    return {
+      ...authUser,
+      isPremium: authUser.isPremium ?? cached.isPremium,
+      displayName: cached.displayName ?? authUser.displayName,
+    };
+  }
+
   private async loadFullUserProfile(userId: string): Promise<void> {
+    if (this.inFlightProfileUserId === userId) {
+      return;
+    }
+
+    const requestSeq = ++this.profileRequestSeq;
+    this.inFlightProfileUserId = userId;
+
+    if (this.currentUser()?.isPremium === undefined) {
+      this.isProfileLoading.set(true);
+    }
+
     try {
       const profile = await this.userRepo.findById(userId);
+      if (requestSeq !== this.profileRequestSeq || this.currentUser()?.id !== userId) {
+        return;
+      }
+
       if (profile) {
         this.currentUser.set(profile);
+        this.persistCachedProfile(profile);
       }
     } catch {
-      // Keep basic auth user info when profile query fails
+      // Keep basic or cached user info when profile query fails
+    } finally {
+      if (requestSeq === this.profileRequestSeq) {
+        this.inFlightProfileUserId = null;
+        this.isProfileLoading.set(false);
+      }
+    }
+  }
+
+  private readCachedProfile(): CachedUserProfile | null {
+    if (typeof window === 'undefined') {
+      return null;
+    }
+
+    try {
+      const raw = window.localStorage.getItem(USER_PROFILE_CACHE_KEY);
+      if (!raw) {
+        return null;
+      }
+
+      const parsed: unknown = JSON.parse(raw);
+      if (typeof parsed !== 'object' || parsed === null) {
+        return null;
+      }
+
+      const record = parsed as Record<string, unknown>;
+      if (typeof record['userId'] !== 'string' || typeof record['isPremium'] !== 'boolean') {
+        return null;
+      }
+
+      const displayName =
+        typeof record['displayName'] === 'string' && record['displayName'].trim()
+          ? record['displayName']
+          : undefined;
+
+      return {
+        userId: record['userId'],
+        isPremium: record['isPremium'],
+        displayName,
+      };
+    } catch {
+      return null;
+    }
+  }
+
+  private persistCachedProfile(profile: User): void {
+    if (typeof window === 'undefined' || typeof profile.isPremium !== 'boolean') {
+      return;
+    }
+
+    try {
+      const payload: CachedUserProfile = {
+        userId: profile.id,
+        isPremium: profile.isPremium,
+        ...(profile.displayName?.trim() ? { displayName: profile.displayName } : {}),
+      };
+      window.localStorage.setItem(USER_PROFILE_CACHE_KEY, JSON.stringify(payload));
+    } catch {
+      // Ignore storage write errors (e.g. private browsing restrictions)
+    }
+  }
+
+  private clearCachedProfile(): void {
+    if (typeof window === 'undefined') {
+      return;
+    }
+
+    try {
+      window.localStorage.removeItem(USER_PROFILE_CACHE_KEY);
+    } catch {
+      // Ignore storage errors
     }
   }
 
@@ -173,6 +347,7 @@ export class App implements OnInit {
   }
 
   async signOut(): Promise<void> {
+    this.clearCachedProfile();
     await this.auth.signOut();
     this.router.navigate(['/auth/login']);
   }
