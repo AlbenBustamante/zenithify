@@ -1,13 +1,13 @@
-<div class="min-h-screen bg-gradient-to-br from-slate-50 via-slate-100 to-stone-100 px-4 py-6 md:py-8">
+<div class="min-h-screen bg-surface-canvas px-4 py-6 md:py-8">
   <div class="max-w-7xl mx-auto flex flex-col gap-y-6 md:gap-y-8">
 
     <header class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 md:gap-6">
       <div class="flex flex-col gap-y-2">
         <div class="flex items-center gap-3">
-          <span class="w-1 h-6 md:h-8 bg-violet-500 rounded-full"></span>
-          <h1 class="text-2xl md:text-4xl font-bold text-slate-900 tracking-tight">Tareas</h1>
+          <span class="w-1 h-6 md:h-8 bg-primary-600 rounded-full"></span>
+          <h1 class="text-2xl md:text-4xl font-bold text-text-primary tracking-tight">Tareas</h1>
         </div>
-        <p class="text-slate-500 text-xs md:text-sm">Organiza tu trabajo en proyectos y subtareas</p>
+        <p class="text-text-muted text-xs md:text-sm">Organiza tu trabajo en proyectos y subtareas</p>
       </div>
       <app-button (clicked)="openCreateModal()">
         <svg class="w-4 h-4 mr-1.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
@@ -18,9 +18,9 @@
     </header>
 
     @if (isDataLoading()) {
-      <div class="grid grid-cols-[repeat(auto-fill,minmax(22.5rem,1fr))] gap-4">
+      <div class="grid grid-cols-[repeat(auto-fill,minmax(min(100%,22.5rem),1fr))] gap-4">
         @for (i of [1,2,3,4,5,6]; track i) {
-          <div class="bg-white rounded-2xl border border-slate-200/70 shadow-sm p-4 sm:p-5 flex flex-col gap-y-3 sm:gap-y-4">
+          <div class="bg-surface-card rounded-2xl border border-border-subtle shadow-sm p-4 sm:p-5 flex flex-col gap-y-3 sm:gap-y-4">
             <app-skeleton width="75%" height="1.25rem" />
             <app-skeleton width="50%" height="0.875rem" />
             <div class="flex items-center gap-2">
@@ -28,7 +28,7 @@
               <app-skeleton width="3.5rem" height="1.25rem" />
               <app-skeleton width="3.5rem" height="1.25rem" />
             </div>
-            <div class="flex items-center justify-between pt-3 border-t border-slate-100">
+            <div class="flex items-center justify-between pt-3 border-t border-border-subtle">
               <app-skeleton width="4rem" height="0.75rem" />
               <div class="flex gap-1">
                 <app-skeleton width="3rem" height="1.5rem" />
@@ -41,17 +41,17 @@
     } @else if (!hasAnyGeneral()) {
       <app-card [noPadding]="true">
         <div class="p-16 text-center">
-          <div class="w-20 h-20 mx-auto mb-6 rounded-2xl bg-violet-50/80 flex items-center justify-center">
-            <svg class="w-10 h-10 text-violet-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+          <div class="w-20 h-20 mx-auto mb-6 rounded-2xl bg-primary-50 dark:bg-primary-500/15 flex items-center justify-center">
+            <svg class="w-10 h-10 text-primary-500 dark:text-primary-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
               <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
             </svg>
           </div>
-          <p class="text-slate-400 text-sm mb-6">Aún no tienes tareas generales</p>
+          <p class="text-text-muted text-sm mb-6">Aún no tienes tareas generales</p>
           <app-button variant="secondary" (clicked)="openCreateModal()">Crear tu primera tarea general</app-button>
         </div>
       </app-card>
     } @else {
-      <div class="grid grid-cols-[repeat(auto-fill,minmax(22.5rem,1fr))] gap-4">
+      <div class="grid grid-cols-[repeat(auto-fill,minmax(min(100%,22.5rem),1fr))] gap-4">
         @for (g of sortedGenerals(); track g.task.id) {
           <article
             (click)="openBoard(g.task)"
@@ -59,10 +59,10 @@
             tabindex="0"
             role="button"
             [attr.aria-label]="'Abrir ' + g.task.title"
-            class="group bg-white rounded-2xl border border-slate-200/70 shadow-sm hover:shadow-md hover:border-violet-200 transition-all duration-200 cursor-pointer p-4 sm:p-5 flex flex-col gap-y-3 focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-400"
+            class="group bg-surface-card rounded-2xl border border-border-subtle shadow-sm hover:shadow-md hover:border-primary-300 dark:hover:border-primary-500/50 transition-[box-shadow,border-color] duration-200 cursor-pointer p-4 sm:p-5 flex flex-col gap-y-3 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
           >
             <div class="flex items-start justify-between gap-3">
-              <h3 class="min-w-0 flex-1 text-sm sm:text-base font-semibold text-slate-800 group-hover:text-violet-700 transition-colors truncate">
+              <h3 class="min-w-0 flex-1 text-sm sm:text-base font-semibold text-text-primary group-hover:text-primary-600 dark:group-hover:text-primary-400 transition-colors truncate">
                 {{ g.task.title }}
               </h3>
               <app-badge class="shrink-0" [variant]="statusVariant(g.derivedStatus)">
@@ -71,31 +71,31 @@
             </div>
 
             @if (g.task.description) {
-              <p class="text-xs text-slate-500 line-clamp-2">{{ g.task.description }}</p>
+              <p class="text-xs text-text-secondary line-clamp-2">{{ g.task.description }}</p>
             }
 
-            <div class="flex flex-wrap items-center gap-x-3 gap-y-1 pt-1">
-              <div class="flex items-center gap-1.5 text-xs text-slate-500" [attr.aria-label]="g.counts.pending + ' pendientes'">
-                <span class="w-2 h-2 rounded-full bg-slate-400"></span>
+            <div class="flex flex-wrap items-center gap-x-3 gap-y-1 pt-1 tabular-nums">
+              <div class="flex items-center gap-1.5 text-xs text-text-secondary" [attr.aria-label]="g.counts.pending + ' pendientes'">
+                <span class="w-2 h-2 rounded-full bg-slate-400 dark:bg-slate-500"></span>
                 <span class="font-medium">{{ g.counts.pending }}</span>
-                <span class="text-slate-400">pendientes</span>
+                <span class="text-text-muted">pendientes</span>
               </div>
-              <div class="flex items-center gap-1.5 text-xs text-slate-500" [attr.aria-label]="g.counts.in_progress + ' en progreso'">
-                <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+              <div class="flex items-center gap-1.5 text-xs text-text-secondary" [attr.aria-label]="g.counts.in_progress + ' en progreso'">
+                <span class="w-2 h-2 rounded-full bg-accent-400"></span>
                 <span class="font-medium">{{ g.counts.in_progress }}</span>
-                <span class="text-slate-400">progreso</span>
+                <span class="text-text-muted">progreso</span>
               </div>
-              <div class="flex items-center gap-1.5 text-xs text-slate-500" [attr.aria-label]="g.counts.completed + ' completadas'">
+              <div class="flex items-center gap-1.5 text-xs text-text-secondary" [attr.aria-label]="g.counts.completed + ' completadas'">
                 <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
                 <span class="font-medium">{{ g.counts.completed }}</span>
-                <span class="text-slate-400">hechas</span>
+                <span class="text-text-muted">hechas</span>
               </div>
             </div>
 
-            <div class="flex items-center justify-between pt-1 border-t border-slate-100">
-              <div class="text-xs text-slate-400">
+            <div class="flex items-center justify-between pt-2 border-t border-border-subtle">
+              <div class="text-xs text-text-muted tabular-nums">
                 @if (g.task.dueDate) {
-                  <span [class]="isOverdue(g.task.dueDate) && g.derivedStatus !== 'completed' ? 'text-red-500 font-medium' : ''">
+                  <span [class]="isOverdue(g.task.dueDate) && g.derivedStatus !== 'completed' ? 'text-red-600 dark:text-red-400 font-medium' : ''">
                     {{ formatDate(g.task.dueDate) }}
                   </span>
                 } @else {
@@ -103,16 +103,8 @@
                 }
               </div>
               <div class="flex items-center gap-1">
-                <app-button
-                  variant="ghost"
-                  size="sm"
-                  (clicked)="openEditModal(g.task, $event)"
-                >Editar</app-button>
-                <app-button
-                  variant="ghost"
-                  size="sm"
-                  (clicked)="openDeleteModal(g.task, $event)"
-                >Eliminar</app-button>
+                <app-button variant="ghost" size="sm" (clicked)="openEditModal(g.task, $event)">Editar</app-button>
+                <app-button variant="ghost" size="sm" (clicked)="openDeleteModal(g.task, $event)">Eliminar</app-button>
               </div>
             </div>
           </article>

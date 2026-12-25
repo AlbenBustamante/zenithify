@@ -1,15 +1,29 @@
-<div class="min-h-screen bg-gradient-to-br from-slate-50 via-slate-100 to-stone-100 px-4 py-6 sm:py-10">
+<div class="min-h-screen bg-surface-canvas px-4 py-6 sm:py-10">
   <div class="max-w-3xl mx-auto flex flex-col gap-y-4 sm:gap-y-6">
 
     <header>
       <div class="flex flex-col gap-y-2">
         <div class="flex items-center gap-3">
-          <span class="w-1 h-8 bg-slate-600 rounded-full"></span>
-          <h1 class="text-2xl sm:text-4xl font-bold text-slate-900 tracking-tight">Configuración</h1>
+          <span class="w-1 h-8 bg-primary-600 rounded-full"></span>
+          <h1 class="text-2xl sm:text-4xl font-bold text-text-primary tracking-tight">Configuración</h1>
         </div>
-        <p class="text-slate-500 text-sm">Gestiona tu cuenta y preferencias</p>
+        <p class="text-text-muted text-sm">Gestiona tu cuenta y preferencias</p>
       </div>
     </header>
+
+    <app-card title="Apariencia">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div class="flex flex-col gap-1">
+          <p class="text-sm font-medium text-text-primary">Tema de la interfaz</p>
+          <p class="text-xs sm:text-sm text-text-muted">
+            Cambia entre el tema claro y oscuro. Tu preferencia se guarda automáticamente en este dispositivo.
+          </p>
+        </div>
+        <div class="sm:w-56 shrink-0">
+          <app-theme-toggle variant="sidebar" />
+        </div>
+      </div>
+    </app-card>
 
     @if (isDataLoading()) {
       <app-card title="Perfil">

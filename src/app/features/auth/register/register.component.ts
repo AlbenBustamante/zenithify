@@ -4,13 +4,24 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { CardComponent } from '../../../shared/ui/components/card/card.component';
 import { InputComponent } from '../../../shared/ui/components/input/input.component';
 import { ButtonComponent } from '../../../shared/ui/components/button/button.component';
+import { BrandLogoComponent } from '../../../shared/ui/components/brand-logo/brand-logo.component';
+import { ThemeToggleComponent } from '../../../shared/ui/components/theme-toggle/theme-toggle.component';
 import { SupabaseAuthAdapter } from '../../../core/infrastructure/supabase/adapters/supabase-auth.adapter';
 import { EmailConfirmationComponent } from '../email-confirmation/email-confirmation.component';
 
 @Component({
   selector: 'app-register',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ReactiveFormsModule, CardComponent, InputComponent, ButtonComponent, RouterLink, EmailConfirmationComponent],
+  imports: [
+    ReactiveFormsModule,
+    CardComponent,
+    InputComponent,
+    ButtonComponent,
+    BrandLogoComponent,
+    ThemeToggleComponent,
+    RouterLink,
+    EmailConfirmationComponent,
+  ],
   templateUrl: './register.component.html',
 })
 export class RegisterComponent {

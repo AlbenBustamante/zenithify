@@ -1,17 +1,17 @@
 <app-modal [isOpen]="isOpen()" [title]="'Eliminar Tarea'" size="md" (close)="onClose()">
   @if (task(); as t) {
     <div class="flex flex-col gap-y-3 sm:gap-y-4">
-      <p class="text-sm sm:text-base text-slate-600">
+      <p class="text-sm sm:text-base text-text-secondary">
         ¿Estás seguro de que deseas eliminar
-        <span class="font-semibold text-slate-800">"{{ t.title }}"</span>?
+        <span class="font-semibold text-text-primary">"{{ t.title }}"</span>?
       </p>
 
       @if (hasChildren()) {
-        <div class="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
+        <div class="rounded-xl border border-accent-200 dark:border-accent-500/30 bg-accent-50 dark:bg-accent-950/40 px-4 py-3 text-sm text-accent-800 dark:text-accent-200">
           Esta tarea tiene <span class="font-semibold">{{ childLabel() }}</span>. Elige qué hacer con ellas:
         </div>
       } @else {
-        <p class="text-xs text-slate-400">Esta acción no se puede deshacer.</p>
+        <p class="text-xs text-text-muted">Esta acción no se puede deshacer.</p>
       }
 
       <div class="flex flex-col-reverse sm:flex-row sm:justify-end gap-2 sm:gap-3 pt-2">

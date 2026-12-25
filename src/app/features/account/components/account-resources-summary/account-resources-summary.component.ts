@@ -43,7 +43,7 @@ export class AccountResourcesSummaryComponent {
         count: t.expenses,
         route: '/expenses',
         subtitle: 'Histórico total',
-        accentClasses: 'bg-red-50 text-red-700 border-red-100',
+        accentClasses: 'bg-red-50 text-red-700 border-red-100 dark:bg-red-500/15 dark:text-red-300 dark:border-red-500/25',
       },
       {
         key: 'incomes',
@@ -51,7 +51,7 @@ export class AccountResourcesSummaryComponent {
         count: t.incomes,
         route: '/incomes',
         subtitle: 'Histórico total',
-        accentClasses: 'bg-emerald-50 text-emerald-700 border-emerald-100',
+        accentClasses: 'bg-emerald-50 text-emerald-700 border-emerald-100 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/25',
       },
       {
         key: 'budgets',
@@ -59,7 +59,7 @@ export class AccountResourcesSummaryComponent {
         count: t.budgets,
         route: '/budgets',
         subtitle: 'Configurados',
-        accentClasses: 'bg-blue-50 text-blue-700 border-blue-100',
+        accentClasses: 'bg-sky-50 text-sky-700 border-sky-100 dark:bg-sky-500/15 dark:text-sky-300 dark:border-sky-500/25',
       },
       {
         key: 'plans',
@@ -67,7 +67,7 @@ export class AccountResourcesSummaryComponent {
         count: t.plans,
         route: '/plans',
         subtitle: 'Servicios registrados',
-        accentClasses: 'bg-primary-50 text-primary-700 border-primary-100',
+        accentClasses: 'bg-primary-50 text-primary-700 border-primary-100 dark:bg-primary-500/15 dark:text-primary-300 dark:border-primary-500/25',
       },
       {
         key: 'tasks',
@@ -75,7 +75,7 @@ export class AccountResourcesSummaryComponent {
         count: t.tasks,
         route: '/tasks',
         subtitle: 'Principales y subtareas',
-        accentClasses: 'bg-violet-50 text-violet-700 border-violet-100',
+        accentClasses: 'bg-violet-50 text-violet-700 border-violet-100 dark:bg-violet-500/15 dark:text-violet-300 dark:border-violet-500/25',
       },
       {
         key: 'bookmarks',
@@ -83,7 +83,7 @@ export class AccountResourcesSummaryComponent {
         count: t.bookmarks,
         route: '/bookmarks',
         subtitle: 'Enlaces guardados',
-        accentClasses: 'bg-amber-50 text-amber-800 border-amber-100',
+        accentClasses: 'bg-accent-50 text-accent-800 border-accent-100 dark:bg-accent-500/15 dark:text-accent-300 dark:border-accent-500/25',
       },
       {
         key: 'categories',
@@ -91,7 +91,7 @@ export class AccountResourcesSummaryComponent {
         count: t.customCategories,
         route: '/categories',
         subtitle: 'Personalizadas',
-        accentClasses: 'bg-slate-100 text-slate-700 border-slate-200',
+        accentClasses: 'bg-surface-subtle text-text-secondary border-border-subtle',
       },
     ];
   });

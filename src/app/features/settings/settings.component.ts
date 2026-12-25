@@ -5,17 +5,28 @@ import { ButtonComponent } from '../../shared/ui/components/button/button.compon
 import { InputComponent } from '../../shared/ui/components/input/input.component';
 import { SelectComponent } from '../../shared/ui/components/select/select.component';
 import { SkeletonComponent } from '../../shared/ui/components/skeleton/skeleton.component';
+import { ThemeToggleComponent } from '../../shared/ui/components/theme-toggle/theme-toggle.component';
+import { ThemeService } from '../../shared/services/theme.service';
 import { SupabaseAuthAdapter } from '../../core/infrastructure/supabase/adapters/supabase-auth.adapter';
 
 @Component({
   selector: 'app-settings',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ReactiveFormsModule, CardComponent, ButtonComponent, InputComponent, SelectComponent, SkeletonComponent],
+  imports: [
+    ReactiveFormsModule,
+    CardComponent,
+    ButtonComponent,
+    InputComponent,
+    SelectComponent,
+    SkeletonComponent,
+    ThemeToggleComponent,
+  ],
   templateUrl: './settings.component.html',
 })
 export class SettingsComponent implements OnInit {
   private fb = inject(FormBuilder);
   private auth = inject(SupabaseAuthAdapter);
+  protected readonly themeService = inject(ThemeService);
 
   profileForm = this.fb.group({
     displayName: [''],

@@ -15,8 +15,8 @@
     <app-input formControlName="description" label="Descripción" placeholder="Detalles adicionales..." />
 
     @if (parentContextTitle(); as parentTitle) {
-      <div class="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-600">
-        <span class="text-sm sm:text-base font-medium text-slate-500">Vinculada a:</span> {{ parentTitle }}
+      <div class="rounded-xl border border-border-subtle bg-surface-subtle px-3 py-2 text-xs text-text-secondary">
+        <span class="font-medium text-text-primary">Vinculada a:</span> {{ parentTitle }}
       </div>
     }
 

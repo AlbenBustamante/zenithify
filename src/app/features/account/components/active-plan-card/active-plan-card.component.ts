@@ -22,7 +22,7 @@ export class ActivePlanCardComponent {
 
   readonly cardContainerClasses = computed(() =>
     this.isPremium()
-      ? 'relative overflow-hidden rounded-2xl bg-slate-900 text-white border border-slate-800 shadow-lg p-5 sm:p-6 flex flex-col gap-5'
-      : 'relative overflow-hidden rounded-2xl bg-white text-slate-900 border border-primary-100 shadow-sm p-5 sm:p-6 flex flex-col gap-5',
+      ? 'relative overflow-hidden rounded-2xl bg-primary-950 text-white border border-primary-800 shadow-lg p-5 sm:p-6 flex flex-col gap-5'
+      : 'relative overflow-hidden rounded-2xl bg-surface-card text-text-primary border border-border-subtle shadow-sm p-5 sm:p-6 flex flex-col gap-5',
   );
 }

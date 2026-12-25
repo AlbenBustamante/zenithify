@@ -1,13 +1,13 @@
-<div class="min-h-screen bg-gradient-to-br from-slate-50 via-slate-100 to-stone-100 px-4 py-8">
+<div class="min-h-screen bg-surface-canvas px-4 py-8">
   <div class="max-w-7xl mx-auto flex flex-col gap-y-6 sm:gap-y-8">
 
     <header class="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-4 sm:gap-6">
       <div class="flex flex-col gap-y-2">
         <div class="flex items-center gap-3">
           <span class="w-1 h-8 bg-primary-600 rounded-full"></span>
-          <h1 class="text-2xl sm:text-4xl font-bold text-slate-900 tracking-tight">Presupuestos</h1>
+          <h1 class="text-2xl sm:text-4xl font-bold text-text-primary tracking-tight">Presupuestos</h1>
         </div>
-        <p class="text-slate-500 text-sm">Controla tus gastos fijos</p>
+        <p class="text-text-muted text-sm">Controla tus gastos fijos</p>
       </div>
       <app-button (clicked)="openCreateModal()">
         <svg class="w-4 h-4 mr-1.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
@@ -40,7 +40,7 @@
                 </div>
                 <app-skeleton width="100%" height="0.5rem" />
               </div>
-              <div class="flex justify-end gap-2 pt-4 border-t border-slate-100">
+              <div class="flex justify-end gap-2 pt-4 border-t border-border-subtle">
                 <app-skeleton width="3rem" height="1.5rem" />
                 <app-skeleton width="3.5rem" height="1.5rem" />
               </div>
@@ -51,12 +51,12 @@
     } @else if (budgets().length === 0) {
       <app-card>
         <div class="text-center py-12">
-          <div class="w-20 h-20 mx-auto mb-6 rounded-2xl bg-slate-100 flex items-center justify-center">
-            <svg class="w-10 h-10 text-slate-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+          <div class="w-20 h-20 mx-auto mb-6 rounded-2xl bg-surface-subtle flex items-center justify-center">
+            <svg class="w-10 h-10 text-text-muted" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
               <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
             </svg>
           </div>
-          <p class="text-slate-400 text-sm mb-6">No hay presupuestos creados</p>
+          <p class="text-text-muted text-sm mb-6">No hay presupuestos creados</p>
           <app-button variant="secondary" (clicked)="openCreateModal()">Crear tu primer presupuesto</app-button>
         </div>
       </app-card>
@@ -67,8 +67,8 @@
             <app-card>
               <div class="flex items-start justify-between mb-4 sm:mb-5">
                 <div>
-                  <p class="text-sm sm:text-base font-semibold text-slate-800">{{ budget.name }}</p>
-                  <p class="text-xs text-slate-400 mt-0.5">{{ budget.period | titlecase }}</p>
+                  <p class="text-sm sm:text-base font-semibold text-text-primary">{{ budget.name }}</p>
+                  <p class="text-xs text-text-muted mt-0.5">{{ budget.period | titlecase }}</p>
                 </div>
                 <app-badge [variant]="budget.utilization.isOverBudget ? 'danger' : 'success'">
                   {{ budget.utilization.percentage.toFixed(0) }}%
@@ -76,24 +76,24 @@
               </div>
               <div class="flex flex-col gap-y-4">
                 <div class="flex justify-between">
-                  <span class="text-sm text-slate-500">Límite</span>
-                  <span class="text-sm sm:text-base font-medium text-slate-700">{{ formatMoney(budget.amount, budget.currency) }}</span>
+                  <span class="text-sm text-text-muted">Límite</span>
+                  <span class="text-sm sm:text-base font-medium text-text-secondary tabular-nums">{{ formatMoney(budget.amount, budget.currency) }}</span>
                 </div>
                 <div class="flex justify-between">
-                  <span class="text-sm text-slate-500">Gastado</span>
-                  <span class="text-sm sm:text-base font-medium" [class]="budget.utilization.isOverBudget ? 'text-red-600' : 'text-slate-800'">
+                  <span class="text-sm text-text-muted">Gastado</span>
+                  <span class="text-sm sm:text-base font-medium tabular-nums" [class]="budget.utilization.isOverBudget ? 'text-red-600 dark:text-red-400' : 'text-text-primary'">
                     {{ formatMoney(budget.utilization.spent.amount, budget.utilization.spent.currency) }}
                   </span>
                 </div>
-                <div class="relative h-2 bg-slate-100 rounded-full overflow-hidden">
+                <div class="relative h-2 bg-surface-subtle rounded-full overflow-hidden">
                   <div
-                    class="absolute top-0 left-0 h-full rounded-full transition-all duration-500"
-                    [class]="budget.utilization.isOverBudget ? 'bg-gradient-to-r from-red-400 to-red-600' : 'bg-gradient-to-r from-primary-400 to-primary-600'"
+                    class="absolute top-0 left-0 h-full rounded-full transition-[width] duration-500 ease-out"
+                    [class]="budget.utilization.isOverBudget ? 'bg-linear-to-r from-red-400 to-red-600' : 'bg-linear-to-r from-primary-400 to-primary-600'"
                     [style.width.%]="Math.min(budget.utilization.percentage, 100)"
                   ></div>
                 </div>
               </div>
-              <div class="flex justify-end gap-2 mt-4 sm:mt-5 pt-3 sm:pt-4 border-t border-slate-100">
+              <div class="flex justify-end gap-2 mt-4 sm:mt-5 pt-3 sm:pt-4 border-t border-border-subtle">
                 <app-button variant="ghost" size="sm" (clicked)="openEditModal(budget)">Editar</app-button>
                 <app-button variant="ghost" size="sm" (clicked)="confirmDelete(budget)">Eliminar</app-button>
               </div>
@@ -138,7 +138,7 @@
 </app-modal>
 
 <app-modal [isOpen]="isDeleteModalOpen()" title="Eliminar Presupuesto" (close)="closeDeleteModal()">
-  <p class="text-slate-600">¿Estás seguro de que deseas eliminar este presupuesto?</p>
+  <p class="text-text-secondary">¿Estás seguro de que deseas eliminar este presupuesto?</p>
   <div class="flex justify-end gap-2 sm:gap-3 mt-4 sm:mt-6">
     <app-button variant="secondary" (clicked)="closeDeleteModal()">Cancelar</app-button>
     <app-button variant="danger" (clicked)="onDelete()" [loading]="isLoading()">Eliminar</app-button>

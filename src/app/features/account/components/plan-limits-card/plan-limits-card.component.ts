@@ -58,7 +58,7 @@ export class PlanLimitsCardComponent {
           historicalTotal,
           badgeVariant: 'info',
           badgeLabel: 'Ilimitado',
-          barClasses: 'bg-linear-to-r from-amber-400 to-amber-500',
+          barClasses: 'bg-linear-to-r from-accent-400 to-accent-500',
         };
       }
 
@@ -84,7 +84,7 @@ export class PlanLimitsCardComponent {
           historicalTotal,
           badgeVariant: 'warning',
           badgeLabel: 'Cerca del límite',
-          barClasses: 'bg-linear-to-r from-amber-400 to-amber-500',
+          barClasses: 'bg-linear-to-r from-accent-400 to-accent-500',
         };
       }
 

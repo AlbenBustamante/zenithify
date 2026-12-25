@@ -59,8 +59,8 @@ export class TasksBoardComponent implements OnInit {
   private toast = inject(ToastService);
 
   readonly columns: readonly KanbanColumn[] = [
-    { id: 'pending', title: 'Pendientes', emptyLabel: 'Sin tareas pendientes', accent: 'bg-slate-400' },
-    { id: 'in_progress', title: 'En Progreso', emptyLabel: 'Nada en progreso', accent: 'bg-amber-400' },
+    { id: 'pending', title: 'Pendientes', emptyLabel: 'Sin tareas pendientes', accent: 'bg-slate-400 dark:bg-slate-500' },
+    { id: 'in_progress', title: 'En Progreso', emptyLabel: 'Nada en progreso', accent: 'bg-accent-400' },
     { id: 'completed', title: 'Completadas', emptyLabel: 'Aún no hay completadas', accent: 'bg-emerald-500' },
   ];
 

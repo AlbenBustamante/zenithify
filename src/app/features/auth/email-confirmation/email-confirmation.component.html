@@ -1,11 +1,12 @@
 <div class="flex flex-col items-center text-center gap-y-5 sm:gap-y-6">
-  <div class="inline-flex items-center justify-center w-12 h-12 bg-primary-100 rounded-xl">
+  <div class="inline-flex items-center justify-center w-12 h-12 bg-primary-50 dark:bg-primary-500/15 rounded-xl">
     <svg
-      class="w-6 h-6 text-primary-600"
+      class="w-6 h-6 text-primary-600 dark:text-primary-400"
       fill="none"
       viewBox="0 0 24 24"
       stroke="currentColor"
       stroke-width="2"
+      aria-hidden="true"
     >
       <path
         stroke-linecap="round"
@@ -15,9 +16,9 @@
     </svg>
   </div>
 
-  <p class="text-sm text-gray-600">
+  <p class="text-sm text-text-secondary">
     Te enviamos un enlace de confirmación a
-    <span class="font-medium text-gray-900">{{ email() }}</span>.
+    <span class="font-medium text-text-primary">{{ email() }}</span>.
     Revisa tu bandeja de entrada y haz clic en el enlace para activar tu cuenta.
   </p>
 

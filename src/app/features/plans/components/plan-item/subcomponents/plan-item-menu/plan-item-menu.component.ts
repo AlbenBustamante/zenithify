@@ -124,22 +124,22 @@ export class PlanItemMenuComponent {
   selector: 'app-menu-dropdown',
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="menu-dropdown fixed z-[100] w-40 rounded-xl bg-white shadow-xl border border-slate-100 py-1.5"
+    <div class="menu-dropdown fixed z-[100] w-40 rounded-xl bg-surface-elevated shadow-xl border border-border-subtle py-1.5"
          role="menu"
          [attr.aria-label]="'Acciones para ' + planName()"
          [style.top.px]="top()"
          [style.left.px]="left()">
       <button type="button"
-              class="w-full px-4 py-2.5 text-left text-sm text-slate-700 hover:bg-slate-50 flex items-center gap-3 transition-colors focus:outline-none focus:bg-slate-50 cursor-pointer"
+              class="w-full px-4 py-2.5 text-left text-sm text-text-secondary hover:text-text-primary hover:bg-surface-subtle flex items-center gap-3 transition-colors focus:outline-none focus:bg-surface-subtle cursor-pointer"
               role="menuitem"
               (click)="editClicked.emit()">
-        <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <svg class="w-4 h-4 text-text-muted" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125" />
         </svg>
         Editar
       </button>
       <button type="button"
-              class="w-full px-4 py-2.5 text-left text-sm text-red-600 hover:bg-red-50 flex items-center gap-3 transition-colors focus:outline-none focus:bg-red-50 cursor-pointer"
+              class="w-full px-4 py-2.5 text-left text-sm text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-500/15 flex items-center gap-3 transition-colors focus:outline-none focus:bg-red-50 dark:focus:bg-red-500/15 cursor-pointer"
               role="menuitem"
               (click)="deleteClicked.emit()">
         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
