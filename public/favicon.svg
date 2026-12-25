@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none">
+  <defs>
+    <linearGradient id="zenith-bg" x1="0" y1="0" x2="32" y2="32" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0e6b7b" />
+      <stop offset="100%" stop-color="#0a5461" />
+    </linearGradient>
+  </defs>
+  <rect width="32" height="32" rx="8" fill="url(#zenith-bg)" />
+  <path
+    d="M8.5 10.5H20.5L10.5 22.5H23.5"
+    stroke="#FFFFFF"
+    stroke-width="3"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+  <circle cx="24" cy="8.5" r="2.75" fill="#fbbf24" />
+</svg>

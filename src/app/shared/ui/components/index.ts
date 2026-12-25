@@ -10,3 +10,5 @@ export { SkeletonComponent } from './skeleton/skeleton.component';
 export { DateRangePickerComponent } from './date-range-picker/date-range-picker.component';
 export { ToggleComponent } from './toggle/toggle.component';
 export { ToastComponent } from './toast/toast.component';
+export { BrandLogoComponent } from './brand-logo/brand-logo.component';
+export { ThemeToggleComponent } from './theme-toggle/theme-toggle.component';
